@@ -20,7 +20,9 @@ from django.http import HttpResponse, JsonResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.template.loader import get_template
 from django.urls import reverse_lazy
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.gzip import gzip_page
 
 from insitu.forms import (
     CountryReportForm,
@@ -48,7 +50,7 @@ from insitu.views._reports import (
     StandardReportExcelMixin,
     StandardReportPDFMixin,
 )
-from insitu.views.protected.permissions import IsAuthenticated
+from insitu.views.protected.permissions import CanViewReport, IsAuthenticated
 from insitu.views.protected.views import ProtectedTemplateView, ProtectedView
 from insitu.utils import as_text
 from picklists.models import Country
@@ -102,7 +104,6 @@ class ReportsDetailView(ProtectedTemplateView):
 
     def get_context_data(self, **kwargs):
         context = super(ReportsDetailView, self).get_context_data(**kwargs)
-        self.report.execute_query_only()
         context["query"] = {
             "id": self.report.id,
             "title": self.report.title,
@@ -125,18 +126,16 @@ class ReportsDetailView(ProtectedTemplateView):
 
 
 class ReportDataJsonView(ProtectedView):
+    permission_classes = (CanViewReport,)
+
+    @method_decorator(gzip_page)
     def get(self, request, *args, **kwargs):
         self.report = get_object_or_404(Query, pk=kwargs["query_id"])
         res = self.report.execute_query_only()
-        data = []
-        for row in res.data:
-            column_count = 0
-            row_data = {}
-            for column in res.headers:
-                row_data[column.title] = str(row[column_count])
-                column_count = column_count + 1
-            data.append(row_data)
-
+        # pivotTable.js accepts an array of arrays whose first row holds the attribute names,
+        # which avoids repeating every column title in every row.
+        data = [[column.title for column in res.headers]]
+        data.extend([str(value) for value in row] for row in res.data)
         return JsonResponse(data, safe=False)
 
 

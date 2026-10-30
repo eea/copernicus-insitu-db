@@ -310,7 +310,7 @@ ExplorerEditor.prototype.bind = function() {
       }
     $.ajax({
       dataType: "json",
-      url: "/reports/" + this.queryId + "/json",
+      url: "/reports/" + this.queryId + "/json/",
     }).success(function(results) {
         $(".pivot-table").pivotUI(results, pivotState);
         let tmpHTML = "<div><input class='radio-inline eea-members' type='radio' name='filter_members'>" +

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.shortcuts import get_object_or_404
 
 from insitu.models import User
@@ -56,6 +57,13 @@ class IsPublicUser(IsAuthenticated):
 class IsSuperuser(IsAuthenticated):
     def has_permission(self, request, view):
         return super().has_permission(request, view) and request.user.is_superuser
+
+
+class CanViewReport(BasePermission):
+    def has_permission(self, request, view):
+        if request.user and request.user.is_authenticated:
+            return True
+        return view.kwargs["query_id"] in settings.PUBLIC_REPORTS_IDS
 
 
 class IsProductEditorUser(IsAuthenticated):

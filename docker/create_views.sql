@@ -1,43 +1,81 @@
 -- Create views for SQL tables
+--
+-- Entity views (insitu_*_view) return exactly one row per entity.
+-- Many-to-many attributes live in separate link views (insitu_<entity>_<attribute>_view),
+-- so a report only multiplies rows by the many-to-many values it actually displays.
+--
+-- The file can be re-run: all views are dropped first and then recreated.
+-- After re-running it, re-grant SELECT on the views to the explorer user (see init_explorer_db.sql).
+
+DROP VIEW IF EXISTS insitu_product_view;
+DROP VIEW IF EXISTS insitu_product_entrustedentity_view;
+DROP VIEW IF EXISTS insitu_productrequirement_view;
+DROP VIEW IF EXISTS insitu_productrequirement_barrier_view;
+DROP VIEW IF EXISTS insitu_requirement_view;
+DROP VIEW IF EXISTS insitu_requirement_essentialvariable_view;
+DROP VIEW IF EXISTS insitu_datarequirement_view;
+DROP VIEW IF EXISTS insitu_data_view;
+DROP VIEW IF EXISTS insitu_data_inspiretheme_view;
+DROP VIEW IF EXISTS insitu_data_geographicalcoverage_view;
+DROP VIEW IF EXISTS insitu_dataproviderrelation_view;
+DROP VIEW IF EXISTS insitu_dataprovider_without_networks_view;
+DROP VIEW IF EXISTS insitu_dataprovider_view;
+DROP VIEW IF EXISTS insitu_dataprovider_country_view;
+DROP VIEW IF EXISTS insitu_dataprovider_network_view;
+DROP VIEW IF EXISTS insitu_dataprovider_special_view;
+DROP VIEW IF EXISTS insitu_dataprovider_product_direct_view;
+DROP VIEW IF EXISTS insitu_dataprovider_product_direct_view_report_7;
+DROP VIEW IF EXISTS insitu_dataprovider_special_view_for_report_7_bis;
 
 -- product
-CREATE VIEW insitu_product_view as 
+CREATE VIEW insitu_product_view as
     SELECT p.id as "product_id",
-           p.acronym as "product_acronym", 
+           p.acronym as "product_acronym",
            p.name as "product_name",
            p.note as "product_note",
            c.name as "product_component",
-           a.name as "product_area", 
+           a.name as "product_area",
            pg.name as "product_group",
            ps.name as "product_status",
-           ee.name as "product_entrusted_entity",
            cs.name as "product_copernicus_service"
-    FROM insitu_product p 
-    INNER JOIN insitu_component c ON c.id = p.component_id 
+    FROM insitu_product p
+    INNER JOIN insitu_component c ON c.id = p.component_id
     INNER JOIN picklists_area a ON a.id = p.area_id
     INNER JOIN picklists_productgroup pg ON pg.id = p.group_id
     INNER JOIN picklists_status ps ON ps.id = p.status_id
-    FULL OUTER JOIN insitu_component_entrusted_entities cee ON c.id = cee.component_id
-    FULL OUTER JOIN insitu_entrustedentity ee ON ee.id = cee.entrustedentity_id
     INNER JOIN insitu_copernicusservice cs ON cs.id = c.service_id
+    WHERE p._deleted = FALSE;
+
+-- product entrusted entities (one row per product and entrusted entity of its component)
+CREATE VIEW insitu_product_entrustedentity_view as
+    SELECT p.id as "product_id",
+           ee.name as "product_entrusted_entity"
+    FROM insitu_product p
+    INNER JOIN insitu_component_entrusted_entities cee ON cee.component_id = p.component_id
+    INNER JOIN insitu_entrustedentity ee ON ee.id = cee.entrustedentity_id
     WHERE p._deleted = FALSE;
 
 -- productrequirement
 CREATE VIEW insitu_productrequirement_view as
-    SELECT product_id as "productrequirement_product_id",
+    SELECT pr.id as "productrequirement_id",
+           product_id as "productrequirement_product_id",
            requirement_id as "productrequirement_requirement_id",
            c.name as "productrequirement_criticality",
            dl.name as "productrequirement_level_of_definition",
            r.name as "product_relevance",
-           pr.note as "productrequirement_note",
-           b.name as "productrequirement_barrier"
+           pr.note as "productrequirement_note"
     FROM insitu_productrequirement pr
     INNER JOIN picklists_criticality c ON c.id = pr.criticality_id
     INNER JOIN picklists_definitionlevel dl ON dl.id = pr.level_of_definition_id
     INNER JOIN picklists_relevance r ON r.id = pr.relevance_id
-    FULL OUTER JOIN insitu_productrequirement_barriers prb ON pr.id = prb.productrequirement_id
-    FULL OUTER JOIN picklists_barrier b ON b.id = prb.barrier_id
     WHERE pr._deleted = FALSE;
+
+-- productrequirement barriers (one row per product-requirement link and barrier)
+CREATE VIEW insitu_productrequirement_barrier_view as
+    SELECT prb.productrequirement_id as "productrequirement_id",
+           b.name as "productrequirement_barrier"
+    FROM insitu_productrequirement_barriers prb
+    INNER JOIN picklists_barrier b ON b.id = prb.barrier_id;
 
 -- requirement
 
@@ -68,11 +106,10 @@ CREATE VIEW insitu_requirement_view as
            vertical_resolution.goal as "requirement_vertical_resolution_goal",
            rp.name as "requirement_group",
            u.first_name || ' ' || u.last_name as "requirement_author",
-           r.state as "requirement_state",
-           ev.domain || ' - ' ||  ev.component || ' - ' || ev.parameter AS "requirement_essential_variable"
+           r.state as "requirement_state"
     FROM insitu_requirement r
     INNER JOIN picklists_dissemination d ON d.id = r.dissemination_id
-    INNER JOIN insitu_metric uf ON uf.id = r.update_frequency_id 
+    INNER JOIN insitu_metric uf ON uf.id = r.update_frequency_id
     INNER JOIN insitu_metric horizontal_resolution ON horizontal_resolution.id =  r.horizontal_resolution_id
     INNER JOIN picklists_qualitycontrolprocedure qcp ON qcp.id = r.quality_control_procedure_id
     INNER JOIN insitu_metric timeliness ON timeliness.id = r.timeliness_id
@@ -80,10 +117,15 @@ CREATE VIEW insitu_requirement_view as
     INNER JOIN insitu_metric uncertainty ON uncertainty.id = r.uncertainty_id
     INNER JOIN insitu_metric vertical_resolution ON vertical_resolution.id = r.vertical_resolution_id
     INNER JOIN picklists_requirementgroup rp ON rp.id = r.group_id
-    FULL OUTER JOIN insitu_requirement_essential_variables rev ON  r.id = rev.requirement_id
-    FULL OUTER JOIN picklists_essentialvariable ev ON ev.id = rev.essentialvariable_id
     INNER JOIN auth_user u ON u.id = r.created_by_id
     WHERE r._deleted = FALSE;
+
+-- requirement essential variables (one row per requirement and essential variable)
+CREATE VIEW insitu_requirement_essentialvariable_view as
+    SELECT rev.requirement_id as "requirement_id",
+           ev.domain || ' - ' ||  ev.component || ' - ' || ev.parameter AS "requirement_essential_variable"
+    FROM insitu_requirement_essential_variables rev
+    INNER JOIN picklists_essentialvariable ev ON ev.id = rev.essentialvariable_id;
 
 -- datarequirement
 
@@ -118,26 +160,34 @@ CREATE VIEW insitu_data_view as
            u.first_name || ' ' ||  u.last_name AS "data_author",
            d.state AS "data_state",
            ps.name AS "data_status",
-           it.annex || ' ' || it.name AS "data_inspiretheme",
-           c.name AS "data_geographical_coverage",
            d.created_at AS "data_created_at",
            d.updated_at AS "data_updated_at"
     FROM insitu_data d
-    FULL OUTER JOIN picklists_area a ON a.id = d.area_id
-    FULL OUTER JOIN picklists_dataformat df ON df.id = d.data_format_id
-    FULL OUTER JOIN picklists_datatype dt ON dt.id = d.data_type_id
-    FULL OUTER JOIN picklists_updatefrequency uf ON uf.id = d.update_frequency_id
-    FULL OUTER JOIN picklists_datapolicy dp ON dp.id = d.data_policy_id
-    FULL OUTER JOIN picklists_qualitycontrolprocedure qcp ON qcp.id = d.quality_control_procedure_id
-    FULL OUTER JOIN picklists_status ps ON ps.id = d.status_id
-    FULL OUTER JOIN picklists_timeliness t ON t.id = d.timeliness_id
-    FULL OUTER JOIN picklists_dissemination di ON di.id = d.dissemination_id
-    FULL OUTER JOIN auth_user u ON u.id = d.created_by_id
-    FULL OUTER JOIN insitu_data_geographical_coverage dgc ON  d.id = dgc.data_id
-    FULL OUTER JOIN picklists_country c ON c.code = dgc.country_id
-    FULL OUTER JOIN insitu_data_inspire_themes dit ON d.id = dit.data_id
-    FULL OUTER JOIN picklists_inspiretheme it ON it.id = dit.inspiretheme_id
+    LEFT OUTER JOIN picklists_area a ON a.id = d.area_id
+    LEFT OUTER JOIN picklists_dataformat df ON df.id = d.data_format_id
+    LEFT OUTER JOIN picklists_datatype dt ON dt.id = d.data_type_id
+    LEFT OUTER JOIN picklists_updatefrequency uf ON uf.id = d.update_frequency_id
+    LEFT OUTER JOIN picklists_datapolicy dp ON dp.id = d.data_policy_id
+    LEFT OUTER JOIN picklists_qualitycontrolprocedure qcp ON qcp.id = d.quality_control_procedure_id
+    LEFT OUTER JOIN picklists_status ps ON ps.id = d.status_id
+    LEFT OUTER JOIN picklists_timeliness t ON t.id = d.timeliness_id
+    LEFT OUTER JOIN picklists_dissemination di ON di.id = d.dissemination_id
+    LEFT OUTER JOIN auth_user u ON u.id = d.created_by_id
     WHERE d._deleted = FALSE;
+
+-- data inspire themes (one row per data and inspire theme)
+CREATE VIEW insitu_data_inspiretheme_view as
+    SELECT dit.data_id AS "data_id",
+           it.annex || ' ' || it.name AS "data_inspiretheme"
+    FROM insitu_data_inspire_themes dit
+    INNER JOIN picklists_inspiretheme it ON it.id = dit.inspiretheme_id;
+
+-- data geographical coverage (one row per data and country)
+CREATE VIEW insitu_data_geographicalcoverage_view as
+    SELECT dgc.data_id AS "data_id",
+           c.name AS "data_geographical_coverage"
+    FROM insitu_data_geographical_coverage dgc
+    INNER JOIN picklists_country c ON c.code = dgc.country_id;
 
 -- insitu_dataproviderrelation
 
@@ -149,21 +199,6 @@ CREATE VIEW insitu_dataproviderrelation_view as
     WHERE dpr._deleted = FALSE;
 
 
-
--- insitu_dataprovider without networks
-CREATE VIEW insitu_dataprovider_without_networks_view as
-    SELECT dp.id AS "data_provider_id",
-           dpd.acronym AS "data_provider_acronym",
-           dp.name AS "data_provider_name",
-           dp.is_network AS "data_provider_is_network",
-           pt.name AS "data_provider_type",
-           dp.state AS "data_provider_state"
-    FROM insitu_dataprovider dp
-    FULL OUTER JOIN insitu_dataproviderdetails dpd ON dp.id = dpd.data_provider_id
-    FULL OUTER JOIN picklists_providertype pt ON pt.id = dpd.provider_type_id
-    WHERE dp._deleted = FALSE;
-
-
 -- insitu_dataprovider
 CREATE VIEW insitu_dataprovider_view as
     SELECT dp.id AS "data_provider_id",
@@ -171,19 +206,29 @@ CREATE VIEW insitu_dataprovider_view as
            dp.name AS "data_provider_name",
            dp.is_network AS "data_provider_is_network",
            pt.name AS "data_provider_type",
-           c.name AS "data_provider_country",
-           dpnetwork.name AS "data_provider_network_name",
            dp.state AS "data_provider_state"
     FROM insitu_dataprovider dp
-    FULL OUTER JOIN insitu_dataproviderdetails dpd ON dp.id = dpd.data_provider_id
-    FULL OUTER JOIN picklists_providertype pt ON pt.id = dpd.provider_type_id
-    FULL OUTER JOIN insitu_dataprovider_countries dpc ON dp.id = dpc.dataprovider_id
-    FULL OUTER JOIN picklists_country c ON c.code = dpc.country_id
-    FULL OUTER JOIN insitu_dataprovider_networks dpn ON dp.id = dpn.from_dataprovider_id
-    LEFT OUTER JOIN insitu_dataprovider dpnetwork ON dpnetwork.id = dpn.to_dataprovider_id and dpnetwork._deleted = FALSE
+    LEFT OUTER JOIN insitu_dataproviderdetails dpd ON dp.id = dpd.data_provider_id
+    LEFT OUTER JOIN picklists_providertype pt ON pt.id = dpd.provider_type_id
     WHERE dp._deleted = FALSE;
 
--- insitu_dataprovider
+-- data provider countries (one row per data provider and country)
+CREATE VIEW insitu_dataprovider_country_view as
+    SELECT dpc.dataprovider_id AS "data_provider_id",
+           c.name AS "data_provider_country"
+    FROM insitu_dataprovider_countries dpc
+    INNER JOIN picklists_country c ON c.code = dpc.country_id;
+
+-- data provider networks (one row per data provider and network it is member of)
+CREATE VIEW insitu_dataprovider_network_view as
+    SELECT dpn.from_dataprovider_id AS "data_provider_id",
+           dpnetwork.id AS "data_provider_network_id",
+           dpnetwork.name AS "data_provider_network_name"
+    FROM insitu_dataprovider_networks dpn
+    INNER JOIN insitu_dataprovider dpnetwork ON dpnetwork.id = dpn.to_dataprovider_id
+    WHERE dpnetwork._deleted = FALSE;
+
+-- insitu_dataprovider with countries, networks and network countries (used by report 7)
 CREATE VIEW insitu_dataprovider_special_view as
     SELECT dp.id AS "data_provider_id",
            dp.name AS "data_provider_name",
@@ -226,38 +271,6 @@ CREATE VIEW insitu_dataprovider_product_direct_view as
     INNER JOIN insitu_datarequirement dr ON r.id = dr.requirement_id
     INNER JOIN insitu_data d ON d.id = dr.data_id
     INNER JOIN insitu_dataproviderrelation dpr ON d.id = dpr.data_id
-    WHERE p._deleted = FALSE and pr._deleted = FALSE and r._deleted = FALSE and dr._deleted = FALSE and d._deleted = FALSE and dpr._deleted = FALSE;
-
--- used for report 7 to optimise the query
-CREATE VIEW insitu_dataprovider_product_direct_view_report_7 as
-    SELECT c.name as "product_component",
-           cs.name as "product_copernicus_service",
-           rp.name as "requirement_group",
-           d.id as "data_id",
-           d.name as "data_name",
-           a.name AS "data_area",
-           dp.name AS "data_policy",
-           co.name AS "data_geographical_coverage",
-              CASE
-                     WHEN dpr.role = 1 THEN 'Originator'
-                     WHEN dpr.role = 2 THEN 'Distributor'
-                     WHEN dpr.role IS NULL THEN '-'
-                     ELSE ''
-              END as "dataproviderrelation_role",
-           dpr.provider_id as "dataproviderrelation_provider_id"
-    FROM insitu_product p
-    INNER JOIN insitu_component c ON c.id = p.component_id
-    INNER JOIN insitu_copernicusservice cs ON cs.id = c.service_id
-    INNER JOIN insitu_productrequirement pr ON p.id = pr.product_id
-    INNER JOIN insitu_requirement r ON r.id = pr.requirement_id
-    INNER JOIN picklists_requirementgroup rp ON rp.id = r.group_id
-    INNER JOIN insitu_datarequirement dr ON r.id = dr.requirement_id
-    INNER JOIN insitu_data d ON d.id = dr.data_id
-    INNER JOIN insitu_dataproviderrelation dpr ON d.id = dpr.data_id
-    INNER JOIN picklists_area a ON a.id = d.area_id
-    INNER JOIN picklists_datapolicy dp ON dp.id = d.data_policy_id
-    INNER JOIN insitu_data_geographical_coverage dgc ON  d.id = dgc.data_id
-    INNER JOIN picklists_country co ON co.code = dgc.country_id
     WHERE p._deleted = FALSE and pr._deleted = FALSE and r._deleted = FALSE and dr._deleted = FALSE and d._deleted = FALSE and dpr._deleted = FALSE;
 
 
