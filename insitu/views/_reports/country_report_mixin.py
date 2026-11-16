@@ -297,11 +297,10 @@ class CountryReportExcelMixin(BaseExcelMixin):
             "(listed in Table 2): these are international networks with ",
             "members based in the Country, which provide in situ observations ",
             "data to support Copernicus products.\n\n ",
-            "The report is based fully on the CIS2 database content. The CIS",
+            "The report is solely based on the observational content of the CIS",
             superscript,
             "2",
-            "database also contains similar information regarding geospatial ",
-            "data, but these are not included in this country report. ",
+            " database.",
             self.format_rows_introduction,
         )
 
@@ -616,9 +615,8 @@ class CountryReportPDFMixin(BasePDFMixin):
 
         data.append(
             Paragraph(
-                "The report is based fully on the CIS² database content. The CIS² "
-                "database also contains similar information regarding geospatial "
-                "data, but these are not included in this country report.",
+                "The report is solely based on the observational content of the "
+                "CIS² database.",
                 self.introduction_text_paragraph,
             )
         )
