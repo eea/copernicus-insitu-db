@@ -60,3 +60,70 @@ class ReportsTest(base.FormCheckTestCase):
             resp = self.client.get(self.json_url)
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(json.loads(resp.content)[0], ["Number", "Name", "Empty"])
+
+
+MARKER_SQL = "SELECT 'explorer-marker' AS \"Marker\""
+
+
+class ExplorerAccessTest(base.FormCheckTestCase):
+    """Explorer's own pages run any SQL: staff only. The saved queries are
+    used through the reports pages."""
+
+    def setUp(self):
+        super().setUp()
+        self.staff = base.UserFactory(username="Staff", is_staff=True)
+
+    def test_sql_download_forbidden_for_logged_in_user(self):
+        self.client.force_login(self.creator)
+        resp = self.client.post("/explorer/download", {"sql": MARKER_SQL})
+        self.assertNotIn(b"explorer-marker", resp.content)
+
+    def test_sql_download_forbidden_for_anonymous(self):
+        resp = self.client.post("/explorer/download", {"sql": MARKER_SQL})
+        self.assertNotIn(b"explorer-marker", resp.content)
+
+    def test_sql_download_allowed_for_staff(self):
+        self.client.force_login(self.staff)
+        resp = self.client.post("/explorer/download", {"sql": MARKER_SQL})
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn(b"explorer-marker", resp.content)
+
+    def test_saved_query_download_forbidden_for_logged_in_user(self):
+        query = Query.objects.create(title="Marker", sql=MARKER_SQL)
+        self.client.force_login(self.creator)
+        resp = self.client.get(f"/explorer/{query.pk}/download")
+        self.assertNotIn(b"explorer-marker", resp.content)
+
+    def test_play_forbidden_for_logged_in_user(self):
+        self.client.force_login(self.creator)
+        resp = self.client.post("/explorer/play/", {"sql": MARKER_SQL})
+        self.assertNotIn(b"explorer-marker", resp.content)
+
+
+class DownloadReportTest(base.FormCheckTestCase):
+    def setUp(self):
+        super().setUp()
+        self.query = Query.objects.create(title="Marker", sql=MARKER_SQL)
+        self.url = reverse("reports:download", kwargs={"query_id": self.query.pk})
+
+    def test_download_logged_in_user(self):
+        self.client.force_login(self.creator)
+        resp = self.client.get(self.url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn(b"explorer-marker", resp.content)
+
+    def test_download_anonymous(self):
+        resp = self.client.get(self.url)
+        self.assertNotEqual(resp.status_code, 200)
+        self.assertNotIn(b"explorer-marker", resp.content)
+
+    def test_download_ignores_params(self):
+        query = Query.objects.create(
+            title="Param", sql="SELECT '$$name$$' AS \"Value\""
+        )
+        self.client.force_login(self.creator)
+        resp = self.client.get(
+            reverse("reports:download", kwargs={"query_id": query.pk}),
+            {"params": "name:injected"},
+        )
+        self.assertNotIn(b"injected", resp.content)

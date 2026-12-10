@@ -1,9 +1,9 @@
 function updateFilterOptions(filter, option_data) {
   let select = $('#' + filter);
   select.find('option').remove();
-  select.append('<option value="All">All</option>');
+  select.append($('<option>', {value: 'All', text: 'All'}));
   $.each(option_data.options, function (_i, option) {
-    let selected = '';
+    let selected = false;
     let option_label = option;
     if (option == "true" || option == "Yes" || option == true) {
       option_label = "Yes";
@@ -12,16 +12,16 @@ function updateFilterOptions(filter, option_data) {
     }
     if (filter == 'is_network') {
       if (option_data.selected == 'true' || option_data.selected == 'false') {
-        selected = ' selected';
+        selected = true;
       }
     }
     else {
       if (option_data.selected == option) {
-        selected = ' selected';
+        selected = true;
       }
     }
-    select.append(
-      '<option value="' + option + '"' + selected + '>' + option_label + '</option>');
+    // built as DOM nodes: the options are user-entered names, never parsed as HTML
+    select.append($('<option>', {value: option, text: option_label, selected: selected}));
   });
 }
 $(document).ready(function () {
@@ -98,10 +98,10 @@ $(document).ready(function () {
               if ($.parseHTML(data).length > 1) {
                 index = 1
               }
-              return $.parseHTML(data)[index].innerHTML;
+              return $.parseHTML(data)[index].textContent;
             }
             if (columnName === "Phone" || columnName === "Email") {
-              return $.parseHTML(data)[0].innerHTML;
+              return $.parseHTML(data)[0].textContent;
             }
             return data;
           }
@@ -131,10 +131,10 @@ $(document).ready(function () {
               if ($.parseHTML(data).length > 1) {
                 index = 1
               }
-              return $.parseHTML(data)[index].innerHTML;
+              return $.parseHTML(data)[index].textContent;
             }
             if (columnName === "Phone" || columnName === "Email") {
-              return $.parseHTML(data)[0].innerHTML;
+              return $.parseHTML(data)[0].textContent;
             }
             return data;
           }

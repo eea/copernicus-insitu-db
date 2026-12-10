@@ -1,0 +1,2 @@
+# Only used at image build time, to build the user guide (docs/) served by django-docs.
+Sphinx==9.2.0

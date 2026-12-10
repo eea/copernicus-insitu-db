@@ -11,8 +11,12 @@ https://docs.djangoproject.com/en/1.11/ref/settings/
 """
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 import os
+from urllib.parse import urlsplit
+
 import sentry_sdk
+from csp.constants import NONCE, NONE, SELF
 from sentry_sdk.integrations.django import DjangoIntegration
 
 env = environ.Env()
@@ -25,13 +29,20 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # See https://docs.djangoproject.com/en/1.11/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env("SECRET_KEY", default="secret")
-
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env("DEBUG", default=False)
+DEBUG = env.bool("DEBUG", default=False)
+
+# Required outside DEBUG: a missing SECRET_KEY used to fall back to a public
+# default, which makes sessions, password reset links and explorer's encrypted
+# connection settings forgeable.
+SECRET_KEY = env("SECRET_KEY", default="")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("SECRET_KEY must be set when DEBUG is off")
+    SECRET_KEY = "insecure-debug-only-secret-key"
 DEBUG_TOOLBAR = env("DEBUG_TOOLBAR", default=False)
 
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default="localhost,127.0.0.1")
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
@@ -43,15 +54,16 @@ SENTRY_TAG_SITE = env("SENTRY_TAG_SITE", default="")
 
 if SENTRY_DSN:
     sentry_sdk.init(
-        dsn=SENTRY_DSN, release=SENTRY_TAG_RELEASE, integrations=[DjangoIntegration()]
+        dsn=SENTRY_DSN,
+        release=SENTRY_TAG_RELEASE or None,
+        environment=SENTRY_TAG_ENVIRONMENT or None,
+        integrations=[DjangoIntegration()],
     )
-
-    SENTRY_AUTH_TOKEN = env("SENTRY_AUTH_TOKEN", default="")
-    SENTRY_API_URL = env("SENTRY_API_URL", default="")
 
 # Application definition
 
 INSTALLED_APPS = [
+    "csp",
     "markdownx",
     "django.contrib.auth",
     "django.contrib.admin",
@@ -62,11 +74,9 @@ INSTALLED_APPS = [
     "django_elasticsearch_dsl",
     "django_filters",
     "bootstrap3",
-    "django_advance_thumbnail",
     "django_fsm",
     "hijack",
     "hijack.contrib.admin",
-    "docs",
     "guardian",
     "explorer",
     "picklists",
@@ -75,23 +85,13 @@ INSTALLED_APPS = [
     "django.contrib.sitemaps",
 ]
 
-if not DEBUG:
-    import os
-
-    INSTALLED_APPS += [
-        "raven.contrib.django.raven_compat",
-    ]
-
-    RAVEN_CONFIG = {
-        "dsn": env("SENTRY_DSN", default=None),
-    }
-
 if DEBUG_TOOLBAR:
     INSTALLED_APPS += [
         "debug_toolbar",
     ]
 
 MIDDLEWARE = [
+    "insitu.health.HealthCheckMiddleware",
     "csp.middleware.CSPMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -184,7 +184,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 SITE_ID = 1
 
-API_TOKEN = env("API_TOKEN", default="token")
+# /provider/list/json/ token. Empty (unset) = the API is closed.
+API_TOKEN = env("API_TOKEN", default="")
 API_PREFIX = env("API_PREFIX", default="Token")
 
 READ_ONLY_GROUP = env("READ_ONLY_GROUP", default="ReadOnly")
@@ -202,8 +203,6 @@ LANGUAGE_CODE = "en-us"
 TIME_ZONE = env("TZ", default="Europe/Copenhagen")
 
 USE_I18N = True
-
-USE_L10N = True
 
 USE_TZ = True
 
@@ -248,17 +247,23 @@ CRAZY_EGG = os.environ.get("CRAZY_EGG", "")
 
 HIJACK_LOGIN_REDIRECT_URL = "/"
 HIJACK_LOGOUT_REDIRECT_URL = "/"
-HIJACK_ALLOW_GET_REQUESTS = True
 HIJACK_INSERT_BEFORE = "</body>"
 
 LOGIN_REDIRECT_URL = "/"
 
 SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "")
 
+# The saved queries (reports) run as the read-only "explorer" database role,
+# never as the application's user: see docker/harden_explorer_role.sql.
 EXPLORER_CONNECTIONS = {
     "explorer": "explorer",
 }
 EXPLORER_DEFAULT_ROWS = 50000
+EXPLORER_DATA_EXPORTERS = [
+    ("csv", "explorer.exporters.CSVExporter"),
+    ("excel", "insitu.exporters.TextExcelExporter"),  # no formulas from data
+    ("json", "explorer.exporters.JSONExporter"),
+]
 EXPLORER_SQL_WHITELIST = {
     "update_frequency",
     "_deleted",
@@ -269,11 +274,53 @@ EXPLORER_SQL_WHITELIST = {
 }
 
 
+# Explorer's own pages (/explorer/: run any SQL, download or email results,
+# browse the schema) are for staff only. Everybody else uses the saved queries
+# through the reports pages (insitu/views/reports.py), which have their own
+# permission checks.
 def EXPLORER_PERMISSION_VIEW(request):
-    return request.user.is_authenticated
+    return request.user.is_staff
+
+
+def EXPLORER_PERMISSION_CHANGE(request):
+    return request.user.is_staff
 
 
 EXPLORER_DEFAULT_CONNECTION = "explorer"
+# Explorer's default list, plus the statements that read or write files, run
+# programs or take locks. Only a second line of defence: the explorer role is
+# read-only in the database (docker/harden_explorer_role.sql).
+EXPLORER_SQL_BLACKLIST = (
+    # DML
+    "COMMIT",
+    "DELETE",
+    "INSERT",
+    "MERGE",
+    "REPLACE",
+    "ROLLBACK",
+    "SET",
+    "START",
+    "UPDATE",
+    "UPSERT",
+    # DDL
+    "ALTER",
+    "CREATE",
+    "DROP",
+    "RENAME",
+    "TRUNCATE",
+    # DCL
+    "GRANT",
+    "REVOKE",
+    # files, programs, locks
+    "COPY",
+    "CALL",
+    "EXECUTE",
+    "LOCK",
+    "LISTEN",
+    "NOTIFY",
+    "PREPARE",
+    "VACUUM",
+)
 EXPLORER_SCHEMA_EXCLUDE_TABLE_PREFIXES = [
     "auth_group",
     "auth_group_permissions",
@@ -288,10 +335,9 @@ EXPLORER_SCHEMA_EXCLUDE_TABLE_PREFIXES = [
     "explorer_querylog",
 ]
 
+# The user guide (docs/, built into the image), public: served by
+# insitu/urls.py and linked from the Help page.
 DOCS_ROOT = os.path.join(BASE_DIR, "docs/_build/html")
-DOCS_PDF_ROOT = os.path.join(BASE_DIR, "docs/_build/latex")
-
-DOCS_ACCESS = "login_required"
 
 EMAIL_BACKEND = os.environ.get(
     "EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend"
@@ -315,30 +361,88 @@ if DEBUG_TOOLBAR:
     ]
 
 # Reports IDS that are accesible to the public
-PUBLIC_REPORTS_IDS = os.environ.get("PUBLIC_REPORTS_IDS", "").split(",")
+PUBLIC_REPORTS_IDS = [
+    i.strip() for i in os.environ.get("PUBLIC_REPORTS_IDS", "").split(",") if i.strip()
+]
 
 # Public reports IDS that should be excluded from the reports visible to the authenticated users
-EXCLUDE_REPORTS_IDS = os.environ.get("EXCLUDE_REPORTS_IDS", "").split(",")
+EXCLUDE_REPORTS_IDS = [
+    i.strip()
+    for i in os.environ.get("EXCLUDE_REPORTS_IDS", "").split(",")
+    if i.strip()
+]
 
-# Content Security Policy
-CSP_IMG_SRC = ("'self'",)
+# Cookies only over HTTPS (production is HTTPS-only, behind the ingress).
+# HSTS is set by the ingress: Django does not see the requests as HTTPS.
+SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=not DEBUG)
+CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=not DEBUG)
 
-CSP_STYLE_SRC = (
-    "'self'",
-    "http://cdnjs.cloudflare.com",
-    "http://code.jquery.com",
-    "http://maxcdn.bootstrapcdn.com",
-    "'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='",
-    "'sha256-p08VBe6m5i8+qtXWjnH/AN3klt1l4uoOLsjNn8BjdQo='",
-)
-CSP_SCRIPT_SRC = (
-    "'self'",
-    "http://cdnjs.cloudflare.com",
-    "http://code.jquery.com",
+# Login and password reset attempt counters (insitu/ratelimit.py), shared by
+# the gunicorn workers of a container.
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
+    "ratelimit": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": env("RATELIMIT_CACHE_DIR", default="/tmp/insitu-ratelimit"),
+    },
+}
+# Failed logins allowed per username, and password reset emails per address,
+# within RATELIMIT_WINDOW seconds.
+LOGIN_FAILURES_LIMIT = env.int("LOGIN_FAILURES_LIMIT", default=10)
+PASSWORD_RESET_REQUESTS_LIMIT = env.int("PASSWORD_RESET_REQUESTS_LIMIT", default=3)
+RATELIMIT_WINDOW = env.int("RATELIMIT_WINDOW", default=15 * 60)
+
+# Content Security Policy (django-csp 4)
+# Scripts: only from these hosts or inline with the per-request nonce
+# ({{ request.csp_nonce }}); no inline event handlers (onclick=...), no
+# javascript: URLs, no eval. Styles may be inline: the pivot table, jQuery UI
+# and explorer add <style> elements and style= attributes at runtime.
+CSP_SCRIPT_HOSTS = [
+    "https://cdnjs.cloudflare.com",
+    "https://code.jquery.com",
     "https://matomo.eea.europa.eu",
-    "cdn.ravenjs.com",
-)
-CSP_INCLUDE_NONCE_IN = ["script-src", "style-src"]
+]
+CSP_STYLE_HOSTS = ["https://cdnjs.cloudflare.com", "https://code.jquery.com"]
+
+
+def _sentry_csp():
+    """The Sentry host (browser SDK) and its CSP report endpoint, from the DSN
+    https://<key>@<host>/<project>."""
+    if not SENTRY_DSN:
+        return [], None
+    dsn = urlsplit(SENTRY_DSN)
+    origin = f"{dsn.scheme}://{dsn.hostname}" + (f":{dsn.port}" if dsn.port else "")
+    project = dsn.path.strip("/").split("/")[-1]
+    return [origin], f"{origin}/api/{project}/security/?sentry_key={dsn.username}"
+
+
+_sentry_origins, _sentry_report_uri = _sentry_csp()
+
+CONTENT_SECURITY_POLICY = {
+    "DIRECTIVES": {
+        "default-src": [SELF],
+        "script-src": [SELF, NONCE, *CSP_SCRIPT_HOSTS],
+        "style-src": [SELF, "'unsafe-inline'", *CSP_STYLE_HOSTS],
+        "img-src": [
+            SELF,
+            "data:",
+            "https://matomo.eea.europa.eu",
+            "https://cdn.datatables.net",  # explorer sort icons
+        ],
+        "font-src": [SELF, "data:", "https://cdnjs.cloudflare.com"],
+        "connect-src": [SELF, "https://matomo.eea.europa.eu", *_sentry_origins],
+        "object-src": [NONE],
+        "base-uri": [SELF],
+        "form-action": [SELF],
+        "frame-ancestors": [SELF],  # explorer's query preview frames the site
+    },
+}
+if _sentry_report_uri:
+    CONTENT_SECURITY_POLICY["DIRECTIVES"]["report-uri"] = [_sentry_report_uri]
+
+# markdownx (admin only): bitmap images only, SVG can carry scripts.
+MARKDOWNX_UPLOAD_CONTENT_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"]
+MARKDOWNX_UPLOAD_MAX_SIZE = 5 * 1024 * 1024
 
 COUNTRY_MEMBERSHIPS = [
     ("-", "-"),

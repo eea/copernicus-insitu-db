@@ -2,6 +2,8 @@ from datetime import datetime
 from io import BytesIO
 from xlsxwriter import Workbook
 
+from insitu.exporters import XLSX_OPTIONS
+
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfbase import pdfmetrics
@@ -31,7 +33,7 @@ class BaseExcelMixin(BaseReportMixin):
 
     def generate_excel(self, filename, data=None):
         output = BytesIO()
-        workbook = Workbook(output)
+        workbook = Workbook(output, XLSX_OPTIONS)
         self.generate_excel_file(workbook, data)
         workbook.close()
         output.seek(0)

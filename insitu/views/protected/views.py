@@ -1,4 +1,4 @@
-import warnings
+import logging
 from functools import wraps
 
 from django.http import HttpResponseForbidden
@@ -21,6 +21,8 @@ from insitu.views.action_logging.base_logging import (
     DetailLoggingView,
     TransitionLoggingView,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class ProtectedViewBase(type):
@@ -71,18 +73,21 @@ class ProtectedView(View, metaclass=ProtectedViewBase):
             self.__permissions = [
                 permission() for permission in self.permission_classes
             ]
-            if not self.__permissions:
-                warnings.warn(
-                    "View %s " "has empty permissions." % type(self).__name__,
-                    stacklevel=2,
-                )
 
         return self.__permissions
 
     def check_permissions(self, request):
+        permissions = self.get_permissions()
+        if not permissions:
+            # Fail closed: a view that forgot its permission_classes is not
+            # public. Public views say so with (AllowAny,).
+            logger.error(
+                "View %s has no permission_classes: access denied",
+                type(self).__name__,
+            )
+            return False
         return all(
-            permission.has_permission(request, self)
-            for permission in self.get_permissions()
+            permission.has_permission(request, self) for permission in permissions
         )
 
     def permission_denied(self, request):

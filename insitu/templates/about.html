@@ -50,7 +50,7 @@
       {% for release in releases %}
         <div {% if release.current %}class="current"{% endif %}>
           <h4 class="font-weight-bold">{{ release.version }}</h4>
-            {{ release.description|show_markdown|safe }}
+            {{ release.description|show_markdown }}
         </div>
         {% if not forloop.last %}
           <hr>
@@ -70,7 +70,7 @@
       <div>
           <h4 class="font-weight-bold">{{ change_log.version }} ( {{ change_log.created_at }} )</h4>
           <ul>
-            {{ change_log.description|safe }}
+            {{ change_log.description|sanitize_html }}
           </ul>
         </div>
     {% endfor %}

@@ -1,40 +1,25 @@
-# This is a basic workflow to help you get started with Actions
-
 name: CI
 
-# Controls when the action will run.
 on:
-  # Triggers the workflow on push or pull request events but only for the master branch
   push:
   pull_request:
     branches: [ master ]
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
-  build:
-    # The type of runner that the job will run on
+  tests:
     runs-on: ubuntu-latest
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v5
 
-      - name: Spin up docker containers
-        run: docker compose up -d
+      # The release image is built on Docker Hardened Images by Jenkins. dhi.io
+      # needs a login, so the tests here use the public Python image instead.
+      - name: Build the test image
+        run: >
+          docker build
+          --build-arg PYTHON_IMAGE=python:3.15-slim
+          --build-arg REQFILE=requirements-dev.txt
+          -t insitu-tests .
 
-      - name: Run flake8
-        run: docker exec insitu.app flake8
-
-      - name: Run black
-        run: docker exec insitu.app black . --check
-
-      - name: Test Django app
-        run: docker exec insitu.app python manage.py test --settings=copernicus.test_settings
-
-      - name: Test Django coverage
-        run: docker exec insitu.app coverage run --source='.' manage.py test --settings=copernicus.test_settings
+      - name: flake8, black and the Django tests
+        run: sh test/run-tests.sh insitu-tests

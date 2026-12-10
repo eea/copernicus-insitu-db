@@ -166,6 +166,23 @@ a.extra-navbar-brand {
   background-color: transparent;
 }
 
+/* the Logout POST button, looking like the other links of the menu */
+.navbar-logout-form {
+  margin: 0;
+}
+.navbar-default .navbar-logout {
+  background: none;
+  border: 0;
+  color: #F1F1F1;
+  padding: 15px 10px;
+  line-height: 20px;
+}
+.navbar-default .navbar-logout:hover,
+.navbar-default .navbar-logout:focus {
+  color: white;
+  outline: none;
+}
+
 .navbar-default .navbar-nav>li>a:hover {
   /* background: #61332A; */
   color: white

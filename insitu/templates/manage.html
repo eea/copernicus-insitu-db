@@ -5,7 +5,7 @@
 {% block title %}Manage{% endblock %}
 
 {% block head %}
-  <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+  <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
 {% endblock %}
 
 {% block style %}
@@ -13,7 +13,7 @@
         href="{% static 'css/jquery.dataTables.min.css' %}"/>
   <link rel="stylesheet" type="text/css"
         href="{% static 'css/buttons.dataTables.min.css' %}"/>
-  <style>
+  <style nonce="{{request.csp_nonce}}">
     .transferMargin {
       margin-left: 10px;
     }

@@ -62,7 +62,11 @@ ExplorerEditor.prototype.doCodeMirrorSubmit = function() {
 };
 
 ExplorerEditor.prototype.savePivotState = function(state) {
-    let bmark = btoa(JSON.stringify(_(state).pick('aggregatorName', 'rows', 'cols', 'rendererName', 'vals')));
+    let picked = {};
+    ['aggregatorName', 'rows', 'cols', 'rendererName', 'vals'].forEach(function (key) {
+        if (key in state) picked[key] = state[key];
+    });
+    let bmark = btoa(JSON.stringify(picked));
     let $el = $('#pivot-bookmark');
     $el.attr('href', $el.data('baseurl') + '#' + bmark);
 };

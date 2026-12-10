@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # requirements.txt, requirements-dev.txt and requirements-docs.txt
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      # The client must not be newer than the Elasticsearch server (9.3.x):
+      # 9.4+ breaks the list searches. Move it together with the server.
+      - dependency-name: elasticsearch
+        versions: [">=9.4"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

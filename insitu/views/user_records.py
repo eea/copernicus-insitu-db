@@ -12,14 +12,18 @@ from insitu.models import (
 )
 from insitu.views import ProtectedTemplateView
 from insitu.views.protected import (
+    IsAuthenticated,
     IsCurrentUser,
 )
 from datetime import date, datetime
+from django.http import HttpResponseBadRequest
 from django.shortcuts import redirect
 from django.contrib import messages
 
 
 class ChangeNameEmail(ProtectedTemplateView):
+    permission_classes = (IsAuthenticated,)
+
     def post(self, request):
         current_user = self.request.user
         first_name = request.POST["first_name"]
@@ -44,20 +48,29 @@ class ChangeNameEmail(ProtectedTemplateView):
 
 
 class ExportLogs(ProtectedTemplateView):
-    def get(self, request):
-        start_date = (
-            request.GET["start_date"] if request.GET["start_date"] else date.today()
-        )
-        end_date = (
-            datetime.combine(
-                datetime.strptime(request.GET["end_date"], "%Y-%m-%d").date(),
-                datetime.now().time(),
-            )
-            if request.GET["end_date"]
-            else datetime.today()
-        )
+    # Any logged-in user may export any user's log, on purpose: the users check
+    # each other's actions when validating records.
+    permission_classes = (IsAuthenticated,)
 
-        requested_user = request.GET["requested_user"]
+    def get(self, request):
+        try:
+            start_date = (
+                datetime.strptime(request.GET["start_date"], "%Y-%m-%d").date()
+                if request.GET.get("start_date")
+                else date.today()
+            )
+            end_date = (
+                datetime.combine(
+                    datetime.strptime(request.GET["end_date"], "%Y-%m-%d").date(),
+                    datetime.now().time(),
+                )
+                if request.GET.get("end_date")
+                else datetime.today()
+            )
+        except ValueError:
+            return HttpResponseBadRequest("Invalid date")
+
+        requested_user = request.GET.get("requested_user", "")
         query = LoggedAction.objects.filter(user=requested_user).filter(
             logged_date__range=[start_date, end_date]
         )

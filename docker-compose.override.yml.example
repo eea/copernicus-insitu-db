@@ -20,6 +20,7 @@ services:
     container_name: insitu.cron
     environment:
       - POSTGRES_HOST=db
+      - SECRET_KEY=local-development-only-secret-key
       - TZ=Europe/Bucharest
     depends_on:
       - db

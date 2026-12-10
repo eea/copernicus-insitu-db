@@ -4,6 +4,8 @@ from django.db import connection
 
 from explorer.exporters import ExcelExporter
 
+from insitu.exporters import XLSX_OPTIONS
+
 
 def result_iter(cursor, arraysize=2000):
     "An iterator that uses fetchmany to keep memory usage down"
@@ -19,7 +21,7 @@ class ExcelExporterWriteFile(ExcelExporter):
         directory = os.path.dirname(path)
         if not os.path.exists(directory):
             os.makedirs(directory)
-        wb = xlsxwriter.Workbook(path, {"constant_memory": True})
+        wb = xlsxwriter.Workbook(path, {"constant_memory": True, **XLSX_OPTIONS})
         ws = wb.add_worksheet(name=self._format_title())
 
         with connection.cursor() as cursor:

@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.urls import reverse
+from django.utils.html import format_html
 from django.db.models import Prefetch
 from django_elasticsearch_dsl import Document, Index, fields
 from elasticsearch.dsl.analysis import analyzer, tokenizer, normalizer
@@ -78,8 +79,8 @@ class ProductDoc(Document):
     note = fields.TextField()
 
     def get_name_display(self):
-        url = reverse("product:detail", kwargs={"pk": self.id})
-        return '<a href="{url}">{name}</a>'.format(url=url, name=self.name)
+        url = reverse("product:detail", kwargs={"pk": self.meta.id})
+        return format_html('<a href="{}">{}</a>', url, self.name)
 
     def get_entities_display(self):
         return ", ".join([entry["entity"] for entry in self.entities])
@@ -164,8 +165,8 @@ class RequirementDoc(Document):
         return qs.iterator(chunk_size=1000)
 
     def get_name_display(self):
-        url = reverse("requirement:detail", kwargs={"pk": self.id})
-        return '<a href="{url}">{name}</a>'.format(url=url, name=self.name)
+        url = reverse("requirement:detail", kwargs={"pk": self.meta.id})
+        return format_html('<a href="{}">{}</a>', url, self.name)
 
     def get_essential_variables_display(self):
         return ", ".join(
@@ -260,8 +261,8 @@ class DataDoc(Document):
         ]
 
     def get_name_display(self):
-        url = reverse("data:detail", kwargs={"pk": self.id})
-        return '<a href="{url}">{name}</a>'.format(url=url, name=self.name)
+        url = reverse("data:detail", kwargs={"pk": self.meta.id})
+        return format_html('<a href="{}">{}</a>', url, self.name)
 
     def get_indexing_queryset(self):
         qs = self.get_queryset()
@@ -362,24 +363,28 @@ class DataProviderDoc(Document):
         ]
 
     def get_name_display(self):
-        url = reverse("provider:detail", kwargs={"pk": self.id})
-        text = "<a href='{url}'>{name}</a>".format(url=url, name=self.name)
+        url = reverse("provider:detail", kwargs={"pk": self.meta.id})
+        text = format_html("<a href='{}'>{}</a>", url, self.name)
 
         if self.native_name:
-            return """
-            {text}
-            <span data-toggle="popover" title="Native name: {native_name}"
-                  class="glyphicon glyphicon-info-sign small"
+            return format_html(
+                """
+            {}
+            <span data-toggle="popover" title="Native name: {}"
+                  class="glyphicon glyphicon-info-sign small">
             </span>
-          """.format(text=text, native_name=self.native_name)
+          """,
+                text,
+                self.native_name,
+            )
 
         return text
 
     def get_phone_display(self):
-        return '<a href="tel:{phone}">{phone}</a>'.format(phone=self.phone)
+        return format_html('<a href="tel:{}">{}</a>', self.phone, self.phone)
 
     def get_email_display(self):
-        return '<a href="mailto:{email}">{email}</a>'.format(email=self.email)
+        return format_html('<a href="mailto:{}">{}</a>', self.email, self.email)
 
     def get_indexing_queryset(self):
         qs = self.get_queryset()

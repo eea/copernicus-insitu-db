@@ -37,9 +37,14 @@ class UserAuthenticationTests(TestCase):
         self.assertRedirects(resp, reverse("about"))
 
     def test_logout(self):
-        self.client.get(reverse("auth:logout"))
-        user = auth.get_user(self.client)
-        self.assertFalse(user.is_authenticated)
+        self.client.force_login(self.user)
+        # a GET only asks for a confirmation
+        resp = self.client.get(reverse("auth:logout"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(auth.get_user(self.client).is_authenticated)
+        resp = self.client.post(reverse("auth:logout"))
+        self.assertEqual(resp.status_code, 302)
+        self.assertFalse(auth.get_user(self.client).is_authenticated)
 
     def test_get_change_password(self):
         self.client.force_login(self.user)
@@ -127,18 +132,21 @@ class UserTeammatesTests(TestCase):
         self.data = {"requests": [self.user1.id]}
         self.client.post(reverse("auth:edit_teammates"), self.data)
         self.client.force_login(self.user1)
-        resp = self.client.get(
-            reverse("auth:accept_request", kwargs={"sender_user": self.creator.pk})
-        )
+        url = reverse("auth:accept_request", kwargs={"sender_user": self.creator.pk})
+        # the link in the email only asks for a confirmation
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotIn(self.creator, self.user1.team.teammates.all())
+        resp = self.client.post(url)
         self.assertEqual(resp.status_code, 302)
         self.assertIn(self.creator, self.user1.team.teammates.all())
 
     def test_edit_teammates_accept_friend_request_no_permission(self):
         self.client.force_login(self.user1)
-        resp = self.client.get(
-            reverse("auth:accept_request", kwargs={"sender_user": self.creator.pk})
-        )
-        self.assertEqual(resp.status_code, 302)
+        url = reverse("auth:accept_request", kwargs={"sender_user": self.creator.pk})
+        for method in (self.client.get, self.client.post):
+            resp = method(url)
+            self.assertEqual(resp.status_code, 302)
         self.assertNotIn(self.creator, self.user1.team.teammates.all())
 
     def test_get_delete_teammate(self):

@@ -1,0 +1,25 @@
+{% extends '_layout.html' %}
+
+{% block title %}
+  Logout
+{% endblock %}
+
+{% block content %}
+  <div class="row">
+    <h1 class="col-sm-12">Logout</h1>
+  </div>
+  <div class="row">
+    <div class="col-sm-12">
+      {% if user.is_authenticated %}
+        <form method="POST">
+          {% csrf_token %}
+          <p>Do you want to log out?</p>
+          <input class="btn btn-primary" type="submit" value="Logout"/>
+          <a href="{% url 'about' %}" class="btn btn-default">Cancel</a>
+        </form>
+      {% else %}
+        <p>You are not logged in.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

@@ -1,5 +1,7 @@
 from contextlib import contextmanager
 import xlsxwriter
+
+from insitu.exporters import XLSX_OPTIONS
 from io import BytesIO
 from django.http import HttpResponse
 
@@ -152,7 +154,7 @@ def get_object(obj_id, obj_type):
 
 def export_logs_excel(queryset):
     output = BytesIO()
-    workbook = xlsxwriter.Workbook(output, {"remove_timezone": True})
+    workbook = xlsxwriter.Workbook(output, {"remove_timezone": True, **XLSX_OPTIONS})
     date_format = workbook.add_format({"num_format": "d mmm yyyy hh:mm AM/PM"})
     worksheet = workbook.add_worksheet()
     worksheet.write(0, 0, "Date")

@@ -1,4 +1,6 @@
+import nh3
 from django import template
+from django.utils.safestring import mark_safe
 
 from markdownx.utils import markdownify
 
@@ -35,7 +37,16 @@ def check_group(groups, group_name):
 
 @register.filter
 def show_markdown(text):
-    return markdownify(text)
+    """Markdown rendered to HTML, with only harmless HTML kept (markdown lets
+    raw HTML through)."""
+    return mark_safe(nh3.clean(markdownify(text or "")))
+
+
+@register.filter
+def sanitize_html(value):
+    """Rich text entered in the admin, with only harmless HTML kept: no
+    scripts, event handlers, styles or javascript: links."""
+    return mark_safe(nh3.clean(value or ""))
 
 
 @register.simple_tag
