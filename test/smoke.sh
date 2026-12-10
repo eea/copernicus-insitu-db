@@ -48,11 +48,13 @@ wait_healthy() {
 trap cleanup EXIT
 
 docker network create "$NET" > /dev/null
-docker run -d --name "$DB" --network "$NET" \
+# Hosts are short network aliases: the container names hold the Jenkins build tag
+# and can be longer than a DNS label (63 characters), which does not resolve.
+docker run -d --name "$DB" --network "$NET" --network-alias db \
   -e POSTGRES_USER=insitu -e POSTGRES_PASSWORD=insitu -e POSTGRES_DB=insitu \
   "$POSTGRES_IMAGE" > /dev/null
 
-ENV="-e POSTGRES_HOST=$DB -e POSTGRES_DB=insitu -e POSTGRES_USER=insitu -e POSTGRES_PASSWORD=insitu"
+ENV="-e POSTGRES_HOST=db -e POSTGRES_DB=insitu -e POSTGRES_USER=insitu -e POSTGRES_PASSWORD=insitu"
 ENV="$ENV -e SECRET_KEY=smoke-test-$$ -e ALLOWED_HOSTS=127.0.0.1,localhost"
 
 # A new named volume is filled from the image, like the static files volume

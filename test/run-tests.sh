@@ -30,7 +30,9 @@ cleanup() {
 trap cleanup EXIT
 
 docker network create "$NET" > /dev/null
-docker run -d --name "$ES" --network "$NET" \
+# Hosts are short network aliases: the container names hold the Jenkins build tag
+# and can be longer than a DNS label (63 characters), which does not resolve.
+docker run -d --name "$ES" --network "$NET" --network-alias es \
   -e discovery.type=single-node -e xpack.security.enabled=false \
   -e cluster.routing.allocation.disk.threshold_enabled=false \
   -e xpack.ml.enabled=false \
@@ -67,7 +69,7 @@ run() {
     --tmpfs /var/local/copernicus/logging:uid=1000,gid=1000 \
     -v "$REPORTS:/reports" \
     -e ALLOWED_HOSTS=localhost \
-    -e ELASTICSEARCH_TEST_HOST="http://$ES:9200" \
+    -e ELASTICSEARCH_TEST_HOST="http://es:9200" \
     -e COVERAGE_FILE=/reports/.coverage \
     -e TEST_OUTPUT_DIR=/reports/tests \
     --entrypoint python "$IMAGE" "$@"
@@ -75,7 +77,7 @@ run() {
 
 run -m flake8
 run -m black --check -q .
-run docker/wait_for_es.py "http://$ES:9200"
+run docker/wait_for_es.py "http://es:9200"
 
 rc=0
 run -m coverage run manage.py test --settings=copernicus.test_settings --noinput \
