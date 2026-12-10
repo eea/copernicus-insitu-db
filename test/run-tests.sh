@@ -10,7 +10,9 @@
 set -eu
 
 IMAGE="$1"
-ES_IMAGE="${ES_IMAGE:-docker.elastic.co/elasticsearch/elasticsearch:9.3.1}"
+# The official Docker Hub image (published by Elastic): the Jenkins agents
+# cannot pull from docker.elastic.co.
+ES_IMAGE="${ES_IMAGE:-elasticsearch:9.3.1}"
 NAME="${TESTS_NAME:-insitu-tests-$$}"
 NET="$NAME-net"
 ES="$NAME-es"
