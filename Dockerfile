@@ -59,7 +59,12 @@ ENV APP_HOME=/var/local/copernicus \
 
 # - Remove the C/kernel/Python headers of the -dev variant (nothing is compiled
 #   at runtime, and linux-libc-dev alone carries ~150 kernel CVEs for Trivy).
+#   No network needed.
 # - Install the security updates published since the base image was built.
+#   Over HTTPS: some networks (the Jenkins agents) refuse plain HTTP to dhi.io.
+#   If the package repositories cannot be reached at all, the build goes on
+#   without them (WARNING in the log): the image scan in the pipeline still
+#   fails the build for any fixable HIGH/CRITICAL vulnerability.
 # - DHI also lists its packages in /var/lib/dpkg/status.d (read by scanners
 #   such as Trivy), which apt does not update: after the purge/upgrade above it
 #   still shows the removed headers and the old versions. Every package in it
@@ -68,10 +73,11 @@ ENV APP_HOME=/var/local/copernicus \
 # - The image has no useradd: add the app user and group directly. No login
 #   shell, no password.
 # - The system pip is not needed at runtime (scanners flag its vendored libraries).
-RUN apt-get update \
- && apt-get purge -y linux-libc-dev \
+RUN apt-get purge -y linux-libc-dev \
  && apt-get autoremove -y --purge \
- && apt-get upgrade -y \
+ && sed -i 's#http://#https://#' /etc/apt/sources.list.d/*.sources \
+ && { { apt-get update && apt-get upgrade -y; } \
+      || echo "WARNING: the package repositories could not be reached, no security updates installed (the image scan decides)"; } \
  && rm -rf /var/lib/apt/lists/* \
  && rm -rf /var/lib/dpkg/status.d \
  && echo "app:x:${APP_GID}:" >> /etc/group \
