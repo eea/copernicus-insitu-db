@@ -10,7 +10,7 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # The release image is built on Docker Hardened Images by Jenkins. dhi.io
       # needs a login, so the tests here use the public Python image instead.
