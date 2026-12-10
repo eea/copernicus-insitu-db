@@ -11,7 +11,3 @@ updates:
       # 9.4+ breaks the list searches. Move it together with the server.
       - dependency-name: elasticsearch
         versions: [">=9.4"]
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: monthly
