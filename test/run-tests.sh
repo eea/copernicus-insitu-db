@@ -33,8 +33,28 @@ docker network create "$NET" > /dev/null
 docker run -d --name "$ES" --network "$NET" \
   -e discovery.type=single-node -e xpack.security.enabled=false \
   -e cluster.routing.allocation.disk.threshold_enabled=false \
+  -e xpack.ml.enabled=false \
   -e ES_JAVA_OPTS="-Xms512m -Xmx512m" \
   "$ES_IMAGE" > /dev/null
+
+# Wait for Elasticsearch; when it stops or does not answer in time, say why
+# (the container is removed at the end, with its log).
+es_failed() {
+  echo "Elasticsearch did not start ($1)" >&2
+  docker inspect -f 'container: {{.State.Status}}, exit code {{.State.ExitCode}}, killed for lack of memory: {{.State.OOMKilled}}' "$ES" >&2 || true
+  echo "----- last lines of the Elasticsearch log -----" >&2
+  docker logs --tail 80 "$ES" >&2 2>&1 || true
+  exit 1
+}
+waited=0
+while :; do
+  [ "$(docker inspect -f '{{.State.Status}}' "$ES")" = running ] || es_failed "the container stopped"
+  docker exec "$ES" curl -fs -o /dev/null http://localhost:9200 > /dev/null 2>&1 && break
+  [ "$waited" -lt "${ES_WAIT_SECONDS:-300}" ] || es_failed "no answer after ${waited}s"
+  sleep 2
+  waited=$((waited + 2))
+done
+echo "Elasticsearch is up after ${waited}s"
 
 # Every step is a Python command run in the image. The reports go to a
 # volume, writable by the app user, and are copied out at the end.
