@@ -4,3 +4,4 @@ coverage==7.18.0
 django-debug-toolbar==9.0.0
 factory-boy==3.3.3
 flake8==7.5.0
+unittest-xml-reporting==4.0.0

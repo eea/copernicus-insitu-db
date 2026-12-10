@@ -85,6 +85,9 @@ for tool in sh bash; do
 done
 py "$APP" "open('/var/local/copernicus/x', 'w')" 2> /dev/null \
   && fail "the application directory is writable"
+# the per-build docker login of Jenkins (registry credentials) must not be in the image
+py "$APP" "import os, sys; sys.exit(not os.path.exists('/var/local/copernicus/.docker'))" \
+  && fail "the image contains .docker/ (registry credentials)"
 py "$APP" "import os, sys; sys.exit(not os.path.isfile('/var/local/static/admin/css/base.css'))" \
   || fail "the static files were not collected"
 py "$APP" "import os, sys; sys.exit(not os.path.isfile('/var/local/copernicus/docs/_build/html/index.html'))" \

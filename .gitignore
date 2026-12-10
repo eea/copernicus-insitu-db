@@ -35,3 +35,6 @@ docs/guide.html
 
 docker/app.env
 insitu/static/sheets/
+
+# test/run-tests.sh reports
+test-reports/

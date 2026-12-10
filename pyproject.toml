@@ -1,3 +1,10 @@
 [tool.black]
 line-length = 87
 target-version = ['py36']
+
+[tool.coverage.run]
+# test/run-tests.sh: coverage.xml for SonarQube, with paths relative to the
+# repository so that they match the sources it scans
+relative_files = true
+include = ["insitu/*", "picklists/*", "copernicus/*"]
+omit = ["*/migrations/*", "*/tests/*"]

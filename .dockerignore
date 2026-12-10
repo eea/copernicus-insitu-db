@@ -30,3 +30,12 @@ docker/*.sql
 rancher/
 reports_service/
 uwsgi.ini
+
+# Jenkins workspace: the per-build docker login (DOCKER_CONFIG), it holds
+# the registry credentials and must never be copied into an image
+.docker/
+# Jenkins workspace: reports and scan/sonar files
+test-reports/
+image.tar
+set_tags_result
+.scannerwork/

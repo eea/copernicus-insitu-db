@@ -142,7 +142,7 @@ pipeline {
       }
     }
 
-    // Static analysis, as before. It does not block a release.
+    // Static analysis, with the coverage and the test results of the Tests stage. It does not block a release.
     stage('Report to SonarQube') {
       when {
         expression { !env.TAG_NAME }
@@ -153,7 +153,15 @@ pipeline {
             def scannerHome = tool 'SonarQubeScanner';
             def nodeJS = tool 'NodeJS11';
             withSonarQubeEnv('Sonarqube') {
-              sh "export PATH=$PATH:${scannerHome}/bin:${nodeJS}/bin; sonar-scanner -Dsonar.python.xunit.skipDetails=true -Dsonar.sources=./insitu -Dsonar.exclusions=**/tests/**,**/setup.py  -Dsonar.projectKey=\"${GIT_NAME}\" -Dsonar.projectName=\"${GIT_NAME}\" -Dsonar.branch.name=\"${BRANCH_NAME}\""
+              // test-reports/ is written by test/run-tests.sh in the Tests stage
+              sh """export PATH=$PATH:${scannerHome}/bin:${nodeJS}/bin; sonar-scanner \
+                -Dsonar.projectKey="${GIT_NAME}" -Dsonar.projectName="${GIT_NAME}" -Dsonar.branch.name="${BRANCH_NAME}" \
+                -Dsonar.sources=insitu,picklists,copernicus \
+                -Dsonar.exclusions=**/tests/**,**/setup.py \
+                -Dsonar.python.coverage.reportPaths=test-reports/coverage.xml \
+                -Dsonar.coverage.exclusions=**/migrations/**,**/static/**,**/templates/** \
+                -Dsonar.python.xunit.reportPath=test-reports/tests/junit.xml \
+                -Dsonar.python.xunit.skipDetails=true"""
               sh '''try=2; while [ \$try -gt 0 ]; do curl -s -XPOST -u "${SONAR_AUTH_TOKEN}:" "${SONAR_HOST_URL}api/project_tags/set?project=${GIT_NAME}-${BRANCH_NAME}&tags=${SONARQUBE_TAGS},${BRANCH_NAME}" > set_tags_result; if [ \$(grep -ic error set_tags_result ) -eq 0 ]; then try=0; else cat set_tags_result; echo "... Will retry"; sleep 60; try=\$(( \$try - 1 )); fi; done'''
             }
           }
