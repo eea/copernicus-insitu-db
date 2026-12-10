@@ -1,14 +1,14 @@
 function updateFilterOptions(filter, option_data) {
   let select = $('#' + filter);
   select.find('option').remove();
-  select.append('<option value="All">All</option>');
+  select.append($('<option>', {value: 'All', text: 'All'}));
   $.each(option_data.options, function (_i, option) {
-    let selected = '';
+    let selected = false;
     if (option_data.selected == option) {
-      selected = ' selected';
+      selected = true;
     }
-    select.append(
-      '<option value="' + option + '"' + selected + '>' + option + '</option>');
+    // built as DOM nodes: the options are user-entered names, never parsed as HTML
+    select.append($('<option>', {value: option, text: option, selected: selected}));
   });
 }
 $(document).ready(function () {
@@ -34,21 +34,21 @@ $(document).ready(function () {
 
   var bodyProcessing = function (data, row, _column, _node) {
     if (row === 1){
-      return $.parseHTML(data)[0].innerHTML.replace(/^\s+|\s+$/g, '');
+      return $.parseHTML(data)[0].textContent.replace(/^\s+|\s+$/g, '');
     }
     if (row <= 10 && row >= 5) {
-      let goal = $.parseHTML(data)[0].innerHTML;
-      let breakthrough = $.parseHTML(data)[1].innerHTML;
-      let threshold = $.parseHTML(data)[2].innerHTML;
+      let goal = $.parseHTML(data)[0].textContent;
+      let breakthrough = $.parseHTML(data)[1].textContent;
+      let threshold = $.parseHTML(data)[2].textContent;
       let metrics = '';
       if (goal) {
-        metrics += 'Threshold: ' + '\n' + $.parseHTML(data)[0].innerHTML + '\n';
+        metrics += 'Threshold: ' + '\n' + $.parseHTML(data)[0].textContent + '\n';
       }
       if (breakthrough) {
-        metrics += 'Breakthrough: ' + '\n' + $.parseHTML(data)[1].innerHTML + '\n';
+        metrics += 'Breakthrough: ' + '\n' + $.parseHTML(data)[1].textContent + '\n';
       }
       if (threshold) {
-        metrics += 'Goal: ' + '\n' + $.parseHTML(data)[2].innerHTML + '\n';
+        metrics += 'Goal: ' + '\n' + $.parseHTML(data)[2].textContent + '\n';
       }
       return metrics.replace(/^\s+|\s+$/g, '');
     }

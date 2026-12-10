@@ -10,6 +10,8 @@ from django.template import Library
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font
 
+from insitu.exporters import set_cell
+
 from insitu import documents
 from insitu import forms
 from insitu import models
@@ -242,7 +244,7 @@ class ExportProductView(ProtectedView):
                 value = getattr(entry, col.name)
                 if col.related_model:
                     value = value.pk
-                ws.cell(row=current_row, column=columns.index(col) + 1, value=value)
+                set_cell(ws, current_row, columns.index(col) + 1, value)
         ws.freeze_panes = "A2"
         wb.save(response)
         return response

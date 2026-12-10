@@ -1,14 +1,19 @@
-#!/bin/sh
+#!/opt/venv/bin/python
+"""Entrypoint of the cron container: runs the jobs of ./crontab with
+docker/cron.py (no root, no cron daemon, no shell). The jobs get the
+container's environment.
 
-set -e
+A Python script (no shell needed). The .sh name is kept because the Helm
+chart runs ./docker-entrypoint.cron.sh.
+"""
 
-while ! nc -z "$POSTGRES_HOST" 5432; do
-  echo "Waiting for PostgreSQL server at 5432 to accept connections on port 5432..."
-  sleep 1s
-done
+import os
+import subprocess
+import sys
 
-# Update crontab
-crontab -u root crontab
+subprocess.run([sys.executable, "docker/wait_for_db.py"], check=True)
 
-# Start crontab service
-/usr/sbin/cron -f
+# docker/healthcheck.py checks the scheduler instead of /healthz in this mode
+open("/tmp/.cron-mode", "w").close()
+
+os.execv(sys.executable, [sys.executable, "docker/cron.py", "crontab"])

@@ -62,7 +62,11 @@ ExplorerEditor.prototype.doCodeMirrorSubmit = function() {
 };
 
 ExplorerEditor.prototype.savePivotState = function(state) {
-    let bmark = btoa(JSON.stringify(_(state).pick('aggregatorName', 'rows', 'cols', 'rendererName', 'vals')));
+    let picked = {};
+    ['aggregatorName', 'rows', 'cols', 'rendererName', 'vals'].forEach(function (key) {
+        if (key in state) picked[key] = state[key];
+    });
+    let bmark = btoa(JSON.stringify(picked));
     let $el = $('#pivot-bookmark');
     $el.attr('href', $el.data('baseurl') + '#' + bmark);
 };
@@ -310,7 +314,7 @@ ExplorerEditor.prototype.bind = function() {
       }
     $.ajax({
       dataType: "json",
-      url: "/reports/" + this.queryId + "/json",
+      url: "/reports/" + this.queryId + "/json/",
     }).success(function(results) {
         $(".pivot-table").pivotUI(results, pivotState);
         let tmpHTML = "<div><input class='radio-inline eea-members' type='radio' name='filter_members'>" +

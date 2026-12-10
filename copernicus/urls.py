@@ -18,7 +18,9 @@ from django.conf.urls.static import static
 from django.urls import include, path
 
 from django.contrib import admin
+from django.contrib.admin.views.decorators import staff_member_required
 from django.conf import settings
+from markdownx.views import ImageUploadView, MarkdownifyView
 
 handler500 = "insitu.views.errors.handler500"
 
@@ -28,7 +30,18 @@ urlpatterns = [
     path("", include("insitu.urls")),
     path("picklists/", include(("picklists.urls", "picklists"), namespace="pick")),
     path("explorer/", include("explorer.urls")),
-    path("markdownx/", include("markdownx.urls")),
+    # markdownx (image upload, preview) is only used by the admin editor of the
+    # releases: staff only, instead of include("markdownx.urls").
+    path(
+        "markdownx/upload/",
+        staff_member_required(ImageUploadView.as_view()),
+        name="markdownx_upload",
+    ),
+    path(
+        "markdownx/markdownify/",
+        staff_member_required(MarkdownifyView.as_view()),
+        name="markdownx_markdownify",
+    ),
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,34 @@
+{% extends '_layout.html' %}
+
+{% block title %}
+  Teammate request from {{ sender.first_name }} {{ sender.last_name }}
+{% endblock %}
+
+{% block content %}
+
+  <div class="row">
+    <h1>
+      <p class="col-sm-12">Teammate request</p>
+      <p class="col-sm-12"><small> from {{ sender.first_name }} {{ sender.last_name }}</small></p>
+    </h1>
+  </div>
+
+  <div class="row">
+    <div class="col-sm-12">
+      <strong>{{ sender.first_name }} {{ sender.last_name }}</strong> wants to become your teammate.
+      Teammates can edit each other's records. Do you accept?
+    </div>
+  </div>
+  <br>
+  <div class="row">
+    <div class="col-sm-12">
+      <form method="POST">
+        {% csrf_token %}
+        <input class="btn btn-primary" type="submit" value="Accept"/>
+        <a href="{% url 'auth:edit_teammates' %}" class="btn btn-default">
+            Cancel
+        </a>
+      </form>
+    </div>
+  </div>
+{% endblock %}

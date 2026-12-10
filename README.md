@@ -41,6 +41,12 @@ Copernicus services on in situ data requirements (current and expected), data us
         docker exec -it insitu.db bash
         psql -U [psql_username] [psql_database] < create_views.sql
 
+1. Limit the explorer user to what the reports need (read-only, no sessions, password hashes or logs). Run it again after a migration that adds a table a report should read:
+
+        docker cp docker/harden_explorer_role.sql insitu.db:harden_explorer_role.sql
+        docker exec -it insitu.db bash
+        psql -v ON_ERROR_STOP=1 -U [psql_username] [psql_database] -f harden_explorer_role.sql
+
 1. Create elasticsearch index and start the development server:
 
         python manage.py search_index -f --rebuild
@@ -92,6 +98,8 @@ Customize docker orchestration for local development:
         python manage.py runserver 0.0.0.0:8000
 
 * See it in action: <http://localhost:8000>
+
+The image has a shell (bash) and the usual tools, also in production: `docker exec -it <container> bash`. The app runs as the non-root `app` user (uid 1000), which cannot install packages or change the code.
 
 ## Set User roles
 

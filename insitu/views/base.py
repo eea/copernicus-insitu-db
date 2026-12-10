@@ -3,17 +3,37 @@ from django.core.mail import send_mail
 from django.views.generic.edit import ModelFormMixin
 from django_datatables_view.base_datatable_view import BaseDatatableView
 from django.template.loader import render_to_string
-from django.utils.html import escape
+from django.utils.html import conditional_escape
+from elasticsearch.dsl.utils import AttrList
 
 from copernicus.settings import DEFAULT_FROM_EMAIL, SITE_URL
 from insitu.utils import ALL_OPTIONS_LABEL
 from insitu.views.protected.views import ProtectedView
 
 
+def escape_phrase(text):
+    """The search text goes inside a quoted Lucene phrase: only \\ and " are
+    special there. Escaped, the text cannot close the phrase and add query
+    syntax (regular expressions, wildcards, other fields)."""
+    return text.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def escape_cell(value):
+    """Escapes the strings of a cell (also inside lists). Other values, like
+    the booleans rendered as icons by the JS, are left as they are."""
+    if isinstance(value, str):
+        return conditional_escape(value)
+    if isinstance(value, (list, tuple, AttrList)):
+        return [escape_cell(v) for v in value]
+    return value
+
+
 class ESDatatableView(BaseDatatableView, ProtectedView):
     filter_translation = {}
     extra_filters = {}
-    escape_values = False
+    # DataTables inserts the cells as HTML: every value is escaped here, the
+    # links built by the documents' get_*_display() (format_html) are kept.
+    escape_values = True
     search_fields = ["id", "name", "acronym"]
 
     def get_initial_queryset(self):
@@ -44,7 +64,7 @@ class ESDatatableView(BaseDatatableView, ProtectedView):
             value = self.none_string
 
         if self.escape_values:
-            value = escape(value)
+            value = escape_cell(value)
 
         return value
 
@@ -111,7 +131,7 @@ class ESDatatableView(BaseDatatableView, ProtectedView):
             search = search.query(
                 "query_string",
                 fields=self.search_fields,
-                query='"' + search_text + '"',
+                query='"' + escape_phrase(search_text) + '"',
                 lenient=True,
             )
 

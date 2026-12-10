@@ -29,11 +29,7 @@ def crazy_egg(request):
 
 
 def sentry(request):
-    sentry_id = ""
-    if hasattr(request, "sentry"):
-        sentry_id = request.sentry["id"]
     return {
-        "sentry_id": sentry_id,
         "sentry_dsn": settings.SENTRY_DSN,
         "sentry_tag_server_name": request.get_host(),
         "sentry_tag_environment": settings.SENTRY_TAG_ENVIRONMENT,

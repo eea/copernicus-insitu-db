@@ -9,6 +9,8 @@ services:
     container_name: insitu.app
     environment:
       - POSTGRES_HOST=db
+      # local development only, never use it anywhere else
+      - SECRET_KEY=local-development-only-secret-key
       - DJANGO_MIGRATE=yes
       - DJANGO_COLLECT_STATIC=yes
       - DJANGO_INDEX_CONTENT=no

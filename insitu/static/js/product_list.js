@@ -1,14 +1,14 @@
 function updateFilterOptions(filter, option_data) {
   let select = $('#' + filter);
   select.find('option').remove();
-  select.append('<option value="All">All</option>');
+  select.append($('<option>', {value: 'All', text: 'All'}));
   $.each(option_data.options, function(_i, option){
-    let selected = '';
+    let selected = false;
     if(option_data.selected == option){
-      selected = ' selected';
+      selected = true;
     }
-    select.append(
-      '<option value="' + option + '"' + selected + '>' + option + '</option>');
+    // built as DOM nodes: the options are user-entered names, never parsed as HTML
+    select.append($('<option>', {value: option, text: option, selected: selected}));
   });
 }
 $(document).ready(function () {

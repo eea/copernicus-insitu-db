@@ -1,3 +1,6 @@
+import hmac
+
+from django.conf import settings
 from django.shortcuts import get_object_or_404
 
 from insitu.models import User
@@ -16,6 +19,11 @@ class BasePermission(object):
 
     def has_object_permission(self, request, view, obj):
         return self.has_permission(request, view)
+
+
+class AllowAny(BasePermission):
+    """For the views that are public on purpose: a ProtectedView without any
+    permission class denies everybody."""
 
 
 class IsDraftObject(BasePermission):
@@ -38,9 +46,10 @@ class HasToken(BasePermission):
         if not auth_header.startswith(API_PREFIX):
             return False
         token = auth_header[len(API_PREFIX) + 1 :]
-        if not token == API_TOKEN:
+        # no API_TOKEN configured: the API is closed
+        if not API_TOKEN or not token:
             return False
-        return True
+        return hmac.compare_digest(token.encode(), API_TOKEN.encode())
 
 
 class IsNotReadOnlyUser(IsAuthenticated):
@@ -56,6 +65,13 @@ class IsPublicUser(IsAuthenticated):
 class IsSuperuser(IsAuthenticated):
     def has_permission(self, request, view):
         return super().has_permission(request, view) and request.user.is_superuser
+
+
+class CanViewReport(BasePermission):
+    def has_permission(self, request, view):
+        if request.user and request.user.is_authenticated:
+            return True
+        return view.kwargs["query_id"] in settings.PUBLIC_REPORTS_IDS
 
 
 class IsProductEditorUser(IsAuthenticated):

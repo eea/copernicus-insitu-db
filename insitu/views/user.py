@@ -1,11 +1,12 @@
 from django.contrib import messages
 from django.urls import reverse, reverse_lazy
-from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.shortcuts import redirect
-from django.views.generic import FormView, RedirectView
+from django.views.generic import FormView, TemplateView
 
 from insitu.models import User
+from insitu.ratelimit import RateLimitedAuthenticationForm
 from insitu.forms import TeamForm
 from insitu.views.protected import (
     IsAuthenticated,
@@ -13,14 +14,13 @@ from insitu.views.protected import (
     IsRequestedUser,
     ProtectedFormView,
     ProtectedUpdateView,
-    ProtectedView,
     ProtectedTemplateView,
 )
 
 
 class LoginView(FormView):
     success_url = "/"
-    form_class = AuthenticationForm
+    form_class = RateLimitedAuthenticationForm
     template_name = "auth/login.html"
 
     def dispatch(self, request, *args, **kwargs):
@@ -37,12 +37,16 @@ class LoginView(FormView):
         return reverse("about")
 
 
-class LogoutView(RedirectView):
-    url = "/"
+class LogoutView(TemplateView):
+    """Logs out on POST only (the menu's Logout button). A GET, like an old
+    bookmark, asks first: a link or an image on another site cannot log
+    users out."""
 
-    def get(self, request, *args, **kwargs):
+    template_name = "auth/logout.html"
+
+    def post(self, request, *args, **kwargs):
         auth_logout(request)
-        return super(LogoutView, self).get(request, *args, **kwargs)
+        return redirect("/")
 
 
 class ChangePasswordView(ProtectedFormView):
@@ -106,14 +110,24 @@ class DeleteTeammateView(ProtectedTemplateView):
         return redirect(self.get_success_url())
 
 
-class AcceptTeammateRequestView(ProtectedView):
+class AcceptTeammateRequestView(ProtectedTemplateView):
+    """The link in the request email (GET) only asks for a confirmation: the
+    teammates are added by the POST of that page, so another site cannot make
+    somebody accept a request (teammates may edit each other's records)."""
+
     permission_classes = (IsAuthenticated, IsRequestedUser)
+    template_name = "auth/accept_teammate.html"
 
     def permission_denied(self, request):
         self.permission_denied_redirect = reverse("auth:edit_teammates")
         return super().permission_denied(request)
 
-    def get(self, request, *args, **kwargs):
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["sender"] = User.objects.get(id=self.kwargs["sender_user"])
+        return context
+
+    def post(self, request, *args, **kwargs):
         requesting_user = User.objects.get(id=kwargs["sender_user"])
         receiver_user = request.user
         requesting_user.team.requests.remove(receiver_user)

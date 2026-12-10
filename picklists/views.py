@@ -11,6 +11,8 @@ from django.http import HttpResponse
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font
 
+from insitu.exporters import set_cell
+
 from insitu import models as insitu_models
 from insitu.views import protected
 from picklists import models
@@ -106,9 +108,7 @@ class ExportPicklistsView(protected.ProtectedView):
                             value = value.pk
                         except AttributeError:
                             value = value
-                    ws.cell(
-                        row=current_row, column=columns.index(col) + 1, value=value
-                    )
+                    set_cell(ws, current_row, columns.index(col) + 1, value)
             # if 'id' == columns[0]:
             #     ws.column_dimensions.group(start='A',
             #                                end='A',

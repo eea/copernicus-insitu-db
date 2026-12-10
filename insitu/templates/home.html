@@ -1,5 +1,6 @@
 {% extends '_layout.html' %}
 {% load static %}
+{% load utils %}
 
 <head>
   <title>Home</title>
@@ -17,7 +18,7 @@
           {% if change_log_latest %}
             <h6 class="font-weight-bold latest-information">{{ change_log_latest.version }} ( {{change_log_latest.created_at}} )</h4>
             <ul>
-              {{ change_log_latest.description|safe }}
+              {{ change_log_latest.description|sanitize_html }}
             </ul>
           {% endif %}
           <p class="latest-information"><strong>The UserManual is available <a href="{% url 'user_manual' %}">here.</strong></a></p>

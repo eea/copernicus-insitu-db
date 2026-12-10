@@ -89,7 +89,11 @@
             {% endif %}
             {% url 'auth:logout' as logout %}
             <li class="{% active logout %}">
-              <a href="{{ logout }}">Logout</a>
+              {# POST: a link or an image on another site cannot log users out #}
+              <form method="POST" action="{{ logout }}" class="navbar-logout-form">
+                {% csrf_token %}
+                <button type="submit" class="navbar-logout">Logout</button>
+              </form>
             </li>
           {% else %}
             <li ckass="{% active password_reset %}">

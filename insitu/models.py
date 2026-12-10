@@ -568,10 +568,8 @@ class DataProviderDetails(OwnerHistoryModel, SoftDeleteModel):
     def __str__(self):
         return "Details for {}".format(self.data_provider.name)
 
-    def save(
-        self, force_insert=False, force_update=False, using=None, update_fields=None
-    ):
-        super().save(force_insert, force_update, using, update_fields)
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
         signals.data_provider_updated.send(sender=self)
 
     def has_user_perm(self, user):

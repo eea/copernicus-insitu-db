@@ -1,30 +1,98 @@
-FROM python:3.13-slim
+# Docker Hardened Images (DHI) - requires: docker login dhi.io
+# See: https://docs.docker.com/dhi/
+ARG REQFILE=requirements.txt
+# The -dev variant, for both stages: the running containers keep a shell and
+# the usual tools for debugging (docker exec -it <container> bash). The app
+# runs as a non-root user that cannot use apt or change the code.
+ARG PYTHON_IMAGE=dhi.io/python:3.15-debian13-dev
 
-ARG REQFILE=requirements-dep.txt
-ENV APP_HOME=/var/local/copernicus
+# ---- build stage ----
+FROM ${PYTHON_IMAGE} AS builder
 
-COPY . $APP_HOME
+ARG REQFILE
+ARG APP_UID=1000
+ARG APP_GID=1000
+ENV APP_HOME=/var/local/copernicus \
+    STATIC_DIR=/var/local/static
+
+# All the dependencies have wheels: nothing is compiled, no compiler needed.
+RUN python -m venv /opt/venv
+COPY requirements*.txt /tmp/req/
+RUN /opt/venv/bin/pip install --no-cache-dir -r /tmp/req/$REQFILE \
+ && /opt/venv/bin/pip uninstall -y -q pip \
+ && /opt/venv/bin/python -m compileall -q /opt/venv
+
+# The user guide (served from docs/_build): Sphinx is only needed to build it.
+RUN python -m venv /opt/docs \
+ && /opt/docs/bin/pip install --no-cache-dir -r /tmp/req/requirements-docs.txt
+COPY docs /tmp/docs
+RUN /opt/docs/bin/sphinx-build -M html /tmp/docs /tmp/docs/_build -q
+
+# The application, exactly as it is copied into the runtime image.
 WORKDIR $APP_HOME
+COPY . $APP_HOME/
+# - Static files are collected at build time; the entrypoint refreshes them
+#   when the static directory is a volume (shared with nginx and cron).
+# - logging/ and the static files are the only directories the app user may
+#   write to (also the special reports in sheets/ and the markdownx uploads in
+#   media/). Everything else goes to /tmp and /dev/shm.
+RUN rm -rf docs/_build && cp -r /tmp/docs/_build docs/_build \
+ && chmod 0755 docker-entrypoint.sh docker-entrypoint.cron.sh docker/healthcheck.py \
+ && /opt/venv/bin/python -m compileall -q $APP_HOME \
+ && mkdir -p /build/logging $STATIC_DIR/protected $STATIC_DIR/sheets $STATIC_DIR/media \
+ && SECRET_KEY=collectstatic-only /opt/venv/bin/python manage.py collectstatic --noinput -v 0
 
+# ---- runtime stage ----
+FROM ${PYTHON_IMAGE}
+LABEL maintainer="EEA: IDM2 C-TEAM <eea-edw-c-team-alerts@googlegroups.com>"
+
+ARG APP_UID=1000
+ARG APP_GID=1000
+
+ENV APP_HOME=/var/local/copernicus \
+    STATIC_DIR=/var/local/static \
+    UWSGI_PORT=8000 \
+    PATH=/opt/venv/bin:/usr/bin:/bin \
+    HOME=/tmp \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# - Remove the C/kernel/Python headers of the -dev variant (nothing is compiled
+#   at runtime, and linux-libc-dev alone carries ~150 kernel CVEs for Trivy).
+# - Install the security updates published since the base image was built.
+# - DHI also lists its packages in /var/lib/dpkg/status.d (read by scanners
+#   such as Trivy), which apt does not update: after the purge/upgrade above it
+#   still shows the removed headers and the old versions. Every package in it
+#   is also in the real dpkg database, so it is removed and scanners report
+#   what is actually installed.
+# - The image has no useradd: add the app user and group directly. No login
+#   shell, no password.
+# - The system pip is not needed at runtime (scanners flag its vendored libraries).
 RUN apt-get update \
- && apt-get install -y --no-install-recommends \
-    cron \
-    build-essential \
-    libcairo2-dev \
-    libffi-dev \
-    libjpeg62-turbo \
-    libpango1.0-dev \
-    libxml2-dev \
-    libxslt1-dev \
-    netcat-traditional \
-    zlib1g-dev \
- && rm -rf /var/lib/apt/lists/*
+ && apt-get purge -y linux-libc-dev \
+ && apt-get autoremove -y --purge \
+ && apt-get upgrade -y \
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -rf /var/lib/dpkg/status.d \
+ && echo "app:x:${APP_GID}:" >> /etc/group \
+ && echo "app:x:${APP_UID}:${APP_GID}:app:/tmp:/usr/sbin/nologin" >> /etc/passwd \
+ && (python -m pip uninstall -y -q --break-system-packages pip || true)
 
-RUN mkdir -p $APP_HOME/logging
+COPY --from=builder /opt/venv /opt/venv
+# Code stays root-owned: the app user can read but not modify it.
+COPY --from=builder /var/local/copernicus /var/local/copernicus
+COPY --from=builder --chown=${APP_UID}:${APP_GID} /build/logging /var/local/copernicus/logging
+COPY --from=builder --chown=${APP_UID}:${APP_GID} /var/local/static /var/local/static
 
-RUN pip install --upgrade pip && \
-    pip install --no-cache-dir -r $REQFILE
+WORKDIR $APP_HOME
+USER ${APP_UID}:${APP_GID}
 
-RUN cd docs && make html
+EXPOSE 8000
 
+# web: GET /healthz; cron: the scheduler is alive
+HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=3 \
+  CMD ["python", "docker/healthcheck.py"]
+
+# Python scripts; the Helm chart runs ./docker-entrypoint.cron.sh for the
+# cron container.
 ENTRYPOINT ["./docker-entrypoint.sh"]
