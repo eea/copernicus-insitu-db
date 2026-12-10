@@ -3,6 +3,20 @@ Changelog
 
 * In case of major changes, an email should be sent to all users with the modifications.
 
+4.1.0 (2026-12-10)
+------------------
+* Upgrade to Python 3.15 and Django 6.1, update all dependencies
+* Replace uWSGI with gunicorn and Raven with the Sentry browser SDK
+* Improve the performance of the pivot reports and correct their counts
+* Build the image on Docker Hardened Images, running as a non-root user
+* Add the Jenkins pipeline: tests, smoke test, image scan, release on tags
+* Security improvements: permissions, escaping, Content-Security-Policy,
+  rate limiting on login and password reset, safer PDF and Excel exports
+* Add a read-only database role script for the reports
+  (docker/harden_explorer_role.sql)
+* Fix the pivot report bookmark link and the Excel download of reports
+  [dianaboiangiu]
+
 4.0.10 (2026-11-16)
 -------------------
 * Update the data source sentence in the country report introduction
