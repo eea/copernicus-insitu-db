@@ -27,6 +27,8 @@ logging/
 docs/_build/
 docker/*.env
 docker/*.sql
+# the report SQL (no secrets): a test checks it against insitu/fixtures/explorer.json
+!docker/update_report_queries.sql
 rancher/
 reports_service/
 uwsgi.ini

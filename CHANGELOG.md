@@ -3,6 +3,16 @@ Changelog
 
 * In case of major changes, an email should be sent to all users with the modifications.
 
+4.2.1 (unreleased)
+------------------
+* Fix the reports breaking after a restart with DJANGO_MIGRATE=yes: the
+  explorer fixture loaded at start-up now has the new report SQL
+* Fix the start-up wait for the database when Kubernetes sets POSTGRES_PORT
+  to a service address (tcp://...)
+* Stop docker/harden_explorer_role.sql when the explorer role is the
+  application's own database user
+  [dianaboiangiu]
+
 4.2.0 (2026-12-11)
 ------------------
 * Add forced password changes: users can be required to choose a new password

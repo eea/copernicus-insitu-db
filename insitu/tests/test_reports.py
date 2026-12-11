@@ -1,9 +1,11 @@
 import gzip
 import json
 import re
+from pathlib import Path
 from unittest.mock import patch
 
-from django.test import override_settings
+from django.conf import settings
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 from explorer.models import Query
 
@@ -79,6 +81,32 @@ class ReportsTest(base.FormCheckTestCase):
             resp = self.client.get(self.json_url)
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(json.loads(resp.content)[0], ["Number", "Name", "Empty"])
+
+
+class ReportFixtureTest(SimpleTestCase):
+    """DJANGO_MIGRATE=yes runs `loaddata explorer` at every start: the fixture
+    must hold the same report SQL as docker/update_report_queries.sql, or a
+    restart puts back SQL that does not match docker/create_views.sql."""
+
+    def test_fixture_matches_update_script(self):
+        root = Path(settings.BASE_DIR)
+        fixture = json.loads((root / "insitu/fixtures/explorer.json").read_text())
+        queries = {
+            o["pk"]: o["fields"] for o in fixture if o["model"] == "explorer.query"
+        }
+        script = (root / "docker/update_report_queries.sql").read_text()
+        updates = re.findall(
+            r"UPDATE explorer_query SET sql = \$report\$(.*?)\$report\$\s*"
+            r"WHERE id = (\d+) AND title = \$title\$(.*?)\$title\$;",
+            script,
+            re.S,
+        )
+        self.assertEqual(len(updates), script.count("UPDATE explorer_query"))
+        self.assertTrue(updates)
+        for sql, pk, title in updates:
+            with self.subTest(report=int(pk)):
+                self.assertEqual(queries[int(pk)]["title"], title)
+                self.assertEqual(queries[int(pk)]["sql"], sql)
 
 
 MARKER_SQL = "SELECT 'explorer-marker' AS \"Marker\""

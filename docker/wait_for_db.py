@@ -6,7 +6,10 @@ import sys
 import time
 
 host = os.environ.get("POSTGRES_HOST", "db")
-port = int(os.environ.get("POSTGRES_PORT", "5432"))
+# Kubernetes sets POSTGRES_PORT=tcp://<ip>:5432 when the namespace has a
+# service named "postgres": only a plain number is a port.
+port_env = os.environ.get("POSTGRES_PORT", "")
+port = int(port_env) if port_env.isdigit() else 5432
 timeout = int(os.environ.get("DB_WAIT_TIMEOUT", "300"))
 
 deadline = time.monotonic() + timeout

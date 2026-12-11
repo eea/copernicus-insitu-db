@@ -20,6 +20,24 @@
 
 BEGIN;
 
+-- Stop if "explorer" is the application's own user (POSTGRES_EXPLORER_USER =
+-- POSTGRES_USER): the script would make the application read-only.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'explorer') THEN
+    RAISE EXCEPTION 'role "explorer" does not exist: create it first';
+  END IF;
+  IF current_user = 'explorer' OR EXISTS (
+    SELECT 1
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND pg_get_userbyid(c.relowner) = 'explorer'
+  ) THEN
+    RAISE EXCEPTION 'role "explorer" owns the application tables: it is the application user. Use a separate role for the reports';
+  END IF;
+END
+$$;
+
 -- Every transaction of the role is read-only: even a statement that gets past
 -- explorer's keyword blacklist cannot change anything.
 ALTER ROLE explorer SET default_transaction_read_only = on;
