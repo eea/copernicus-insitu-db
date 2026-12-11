@@ -3,6 +3,25 @@ Changelog
 
 * In case of major changes, an email should be sent to all users with the modifications.
 
+4.2.0 (2026-12-11)
+------------------
+* Add forced password changes: users can be required to choose a new password
+  at their next login (management command `require_password_change` or the
+  users admin)
+* Remove Elasticsearch: the list pages read from the database. Filters no
+  longer match records through removed links, and the lists are always up to
+  date
+* Search the lists by "contains" also on acronyms and native names
+* Remove the service migration banner (SHOW_MIGRATION_BANNER)
+* Run the tests only in Jenkins (remove the GitHub Actions workflow)
+* Serve the report and manage page libraries from the static files instead of
+  CDNs (no more CDN hosts in the Content-Security-Policy)
+* Fix the data and data provider lists not restoring the component and
+  country filters when coming back to the page
+* Fix names with special characters in the export titles and file names
+* Log the errors of the product and picklist imports
+  [dianaboiangiu]
+
 4.1.0 (2026-12-10)
 ------------------
 * Upgrade to Python 3.15 and Django 6.1, update all dependencies
