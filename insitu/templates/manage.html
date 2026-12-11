@@ -5,7 +5,7 @@
 {% block title %}Manage{% endblock %}
 
 {% block head %}
-  <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+  <link rel="stylesheet" href="{% static 'vendor/jquery-ui-1.12.1/jquery-ui.css' %}">
 {% endblock %}
 
 {% block style %}
@@ -103,8 +103,8 @@
         {% csrf_token %}
 
         <div class="form-group">
-          <label class="control-label marginBottom" for="workbook">Workbook</label><br>
-          <input id="workbook" name="workbook" class="form-control-static file marginBottom"
+          <label class="control-label marginBottom" for="picklist-workbook">Workbook</label><br>
+          <input id="picklist-workbook" name="workbook" class="form-control-static file marginBottom"
                 type="file" accept=".xlsx" required>
         </div><br>
 
@@ -144,8 +144,8 @@
         {% csrf_token %}
 
         <div class="form-group">
-          <label class="control-label marginBottom" for="workbook">Workbook</label><br>
-          <input id="workbook" name="workbook" class="form-control-static marginBottom"
+          <label class="control-label marginBottom" for="product-workbook">Workbook</label><br>
+          <input id="product-workbook" name="workbook" class="form-control-static marginBottom"
                 type="file" accept=".xlsx" required>
         </div><br>
 
@@ -215,7 +215,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+<script src="{% static 'vendor/jquery-ui-1.12.1/jquery-ui.js' %}"></script>
 <script nonce="{{request.csp_nonce}}">
   $(document).ready(function(){
     $('.datepicker').datepicker({

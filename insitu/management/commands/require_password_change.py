@@ -15,13 +15,13 @@ class Command(BaseCommand):
         parser.add_argument("--all", action="store_true", help="every active user")
 
     def handle(self, *args, usernames, all, **options):
-        User = get_user_model()
+        user_model = get_user_model()
         if all == bool(usernames):
             raise CommandError("Give either --all or one or more usernames.")
         if all:
-            users = User.objects.filter(is_active=True)
+            users = user_model.objects.filter(is_active=True)
         else:
-            users = User.objects.filter(username__in=usernames)
+            users = user_model.objects.filter(username__in=usernames)
             missing = set(usernames) - set(users.values_list("username", flat=True))
             if missing:
                 raise CommandError(f"Unknown users: {', '.join(sorted(missing))}")

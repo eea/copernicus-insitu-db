@@ -31,6 +31,8 @@ pipeline {
     GIT_NAME = "copernicus-insitu-db"
     DOCKERHUB_REPO = "eeacms/copernicus-insitu-db"
     SONARQUBE_TAGS = "cis2.eea.europa.eu"
+    // libraries copied into the static files: not our code, not analysed
+    SONAR_THIRD_PARTY = "insitu/static/vendor/**,**/*.min.js,**/*.min.css,insitu/static/css/animate.css,insitu/static/js/formset/**,insitu/static/js/fnFilterOnReturn.js,insitu/static/js/jquery.base64.js,insitu/static/js/jquery_cookie.js,insitu/static/js/tableExport.js,insitu/static/js/vfs_fonts.js"
     // a release is a tag in this form: X.Y.Z, ex: 4.1.0
     TAG_PATTERN = '^[0-9]+[.][0-9]+[.][0-9]+$'
     // pinned, the scan results should not change because the scanner did
@@ -157,7 +159,7 @@ pipeline {
               sh """export PATH=$PATH:${scannerHome}/bin:${nodeJS}/bin; sonar-scanner \
                 -Dsonar.projectKey="${GIT_NAME}" -Dsonar.projectName="${GIT_NAME}" -Dsonar.branch.name="${BRANCH_NAME}" \
                 -Dsonar.sources=insitu,picklists,copernicus \
-                -Dsonar.exclusions=**/tests/**,**/setup.py \
+                -Dsonar.exclusions=**/tests/**,**/setup.py,${SONAR_THIRD_PARTY} \
                 -Dsonar.python.coverage.reportPaths=test-reports/coverage.xml \
                 -Dsonar.coverage.exclusions=**/migrations/**,**/static/**,**/templates/** \
                 -Dsonar.python.xunit.reportPath=test-reports/tests/junit.xml \

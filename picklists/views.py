@@ -6,7 +6,6 @@ from django.apps import apps
 from django.core.management import call_command
 from django.db import transaction, connection
 from django.db.models.fields.reverse_related import ForeignObjectRel
-from django.db.models.manager import BaseManager
 from django.http import HttpResponse
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font
@@ -17,8 +16,11 @@ from insitu import models as insitu_models
 from insitu.views import protected
 from picklists import models
 
+import logging
 import os
 from io import StringIO
+
+logger = logging.getLogger(__name__)
 
 PICKLISTS = [
     insitu_models.CopernicusService,
@@ -66,6 +68,17 @@ def solve_sql():
     cursor.execute(commands.getvalue())
 
 
+def export_value(entry, field):
+    """The value of a cell: the names of many-to-many relations, the id of a
+    related object."""
+    value = getattr(entry, field.name)
+    if field.many_to_many:
+        return ", ".join(str(v) for v in value.all())
+    if field.related_model:
+        return value.pk if value is not None else None
+    return value
+
+
 class ExportPicklistsView(protected.ProtectedView):
     permission_classes = (protected.IsSuperuser,)
 
@@ -94,25 +107,15 @@ class ExportPicklistsView(protected.ProtectedView):
                 cell.font = Font(bold=True)
 
             # Data
-            data = model.objects.all()
-            for entry in data:
+            for entry in model.objects.all():
                 current_row += 1
                 for col in columns:
-                    value = getattr(entry, col.name)
-                    if col.many_to_many:
-                        # check if value is manager
-                        if isinstance(value, BaseManager):
-                            value = ", ".join([str(v) for v in value.all()])
-                    if col.related_model:
-                        try:
-                            value = value.pk
-                        except AttributeError:
-                            value = value
-                    set_cell(ws, current_row, columns.index(col) + 1, value)
-            # if 'id' == columns[0]:
-            #     ws.column_dimensions.group(start='A',
-            #                                end='A',
-            #                                hidden=True)
+                    set_cell(
+                        ws,
+                        current_row,
+                        columns.index(col) + 1,
+                        export_value(entry, col),
+                    )
             ws.freeze_panes = "A2"
         wb.save(response)
         return response
@@ -129,10 +132,10 @@ class ImportPicklistsView(protected.ProtectedView):
             wb = load_workbook(workbook_file)
             models = {model._meta.model_name: model for model in PICKLISTS}
             name_of_sheet = ""
-            for sheet_name in wb.get_sheet_names():
+            for sheet_name in wb.sheetnames:
                 name_of_sheet = sheet_name
                 with transaction.atomic():
-                    ws = wb.get_sheet_by_name(sheet_name)
+                    ws = wb[sheet_name]
                     model = models.get(sheet_name)
                     fields = [
                         col[0].value
@@ -152,7 +155,7 @@ class ImportPicklistsView(protected.ProtectedView):
                             continue
                         model.objects.update_or_create(pk=pk, defaults=data)
             solve_sql()
-        except BaseException as e:
-            print(e, " at sheet: ", name_of_sheet)
+        except Exception:
+            logger.exception("Picklist import failed at sheet %s", name_of_sheet)
             return HttpResponse(status=400)
         return HttpResponse(status=200)

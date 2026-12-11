@@ -449,7 +449,6 @@
         "buttons": [
         $.extend( true, {}, buttonCommon,{
           extend: 'pdf',
-          exportOptions: { orthogonal: 'export' },
           text: 'Save as PDF',
           filename: 'CIS2_Data_' +  data_name + '_relation_with_data_providers',
           title: 'CIS2 Data "' + data_title + '" relation with data providers',
@@ -471,7 +470,7 @@
         $.extend( true, {}, buttonCommon,{
           extend: 'excel',
           filename: 'CIS2_Data_' +  data_name + '_relation_with_data_providers',
-          title: 'CIS2 Data "{{ data.name }}" relation with data providers',
+          title: 'CIS2 Data "' + data_title + '" relation with data providers',
           text: 'Save as Excel',
         }),
         ],
@@ -525,7 +524,6 @@
         "buttons": [
         $.extend( true, {}, buttonCommon,{
           extend: 'pdf',
-          exportOptions: { orthogonal: 'export' },
           text: 'Save as PDF',
           filename: 'CIS2_Data_' +  data_name + '_relation_with_requirements',
           title: 'CIS2 Data "' + data_title + '" relation with requirements',

@@ -36,6 +36,9 @@ from picklists import models as pickmodels
 from picklists.views import solve_sql
 
 import json
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class ProductList(ProtectedTemplateView):
@@ -284,7 +287,7 @@ class ImportProductsView(ProtectedView):
             wb = load_workbook(workbook_file)
             id_of_product = 0
             with transaction.atomic():
-                ws = wb.get_sheet_by_name("product")
+                ws = wb["product"]
                 fields = [
                     col[0].value
                     for col in ws.iter_cols(min_row=1, max_row=1)
@@ -309,8 +312,8 @@ class ImportProductsView(ProtectedView):
                         )
 
             solve_sql()
-        except BaseException as e:
-            print(e, " at product id: ", id_of_product)
+        except Exception:
+            logger.exception("Product import failed at product id %s", id_of_product)
             return HttpResponse(status=400)
         return HttpResponse(status=200)
 

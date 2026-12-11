@@ -1,36 +1,5 @@
-function updateFilterOptions(filter, option_data) {
-  let select = $('#' + filter);
-  select.find('option').remove();
-  select.append($('<option>', {value: 'All', text: 'All'}));
-  $.each(option_data.options, function(_i, option){
-    let selected = false;
-    if(option_data.selected == option){
-      selected = true;
-    }
-    // built as DOM nodes: the options are user-entered names, never parsed as HTML
-    select.append($('<option>', {value: option, text: option, selected: selected}));
-  });
-}
 $(document).ready(function () {
-  var filters = {};
-
-  var queryString = window.location.search.substring(1);
-
-  queryString.split('&').forEach(function(param) {
-    if(!param) {
-      return
-    }
-      var parts = param.split('=');
-      filters[parts[0]] = decodeURIComponent(parts[1]);
-  });
-
-  var isOk = function(value) {
-    return value && value !== 'All'
-  }
-
-  Object.keys(filters).forEach(function(key) {
-    $('#' + key).val(filters[key])
-  })
+  var filters = ListFilters.create(['service', 'entity', 'component', 'group', 'status', 'area']);
 
   var $table = $('#products').dataTable({
     "processing": true,
@@ -71,54 +40,18 @@ $(document).ready(function () {
      },
     "stateSave": true,
     "stateSaveParams": function(_settings, data){
-      data.service = $('#service').val();
-      data.component = $('#component').val();
-      data.entity = $('#entity').val();
-      data.group = $('#group').val();
-      data.status = $('#status').val();
-      data.area = $('#area').val();
-
-      var keys = ['service', 'component', 'entity', 'group', 'status', 'area']
-      var queryString = ''
-      for(var key of keys) {
-        if(isOk(data[key])) {
-          queryString += `${queryString.length ? "&" : ""}${key}=${encodeURIComponent(data[key])}`
-        }
-      }
-
-      if(queryString.length) {
-        window.history.pushState({}, '', '?' + queryString);
-      } else {
-        window.history.pushState({}, '', window.location.pathname);
-      }
-
+      filters.save(data);
     },
     "stateLoadParams": function (_settings, data) {
-      Object.keys(filters).forEach(function(key) {
-        data[key] = filters[key]
-      })
-
-      $('#service').val(data.service);
-      $('#component').val(data.component);
-      $('#entity').val(data.entity);
-      $('#group').val(data.group);
-      $('#status').val(data.status);
-      $('#area').val(data.area);
+      filters.load(data);
     },
     "ajax": {
       "url": $('#ajax-url').data('ajax-url'),
       "data": function (d) {
-        d.service = $('#service').val();
-        d.component = $('#component').val();
-        d.entity = $('#entity').val();
-        d.group = $('#group').val();
-        d.status = $('#status').val();
-        d.area = $('#area').val();
+        filters.addTo(d);
       },
       "dataSrc": function (json) {
-        $.each(json.filters, function(key, value){
-          updateFilterOptions(key, value);
-        });
+        filters.updateOptions(json.filters);
         return json.data;
       }
     },
@@ -128,13 +61,13 @@ $(document).ready(function () {
     },
   }).fnFilterOnReturn();
 
-  $('#service,#entity,#component,#group,#status,#area').on('change', function (_event) {
+  $(filters.selector()).on('change', function (_event) {
     let table = $table.DataTable();
     table.ajax.reload();
   });
 
   $('#reset-btn').on('click', function () {
-    $('#service,#entity,#component,#group,#status,#area').val('All');
+    filters.reset();
     let table = $table.DataTable();
     table.state.clear();
     table.ajax.reload();

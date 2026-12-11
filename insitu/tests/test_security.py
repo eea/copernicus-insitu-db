@@ -174,6 +174,9 @@ class ContentSecurityPolicyTest(base.FormCheckTestCase):
         self.assertIn("'nonce-", script_src)
         self.assertNotIn("'unsafe-inline'", script_src)
         self.assertNotIn("'unsafe-eval'", script_src)
+        # no CDN: the libraries are in our static files
+        for host in ("cdnjs.cloudflare.com", "code.jquery.com"):
+            self.assertNotIn(host, policy)
         self.assertEqual(directives["object-src"], "'none'")
         self.assertEqual(directives["default-src"], "'self'")
         # the inline scripts of the page carry this request's nonce

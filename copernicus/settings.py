@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/1.11/ref/settings/
 import environ
 from django.core.exceptions import ImproperlyConfigured
 import os
+import tempfile
 from urllib.parse import urlsplit
 
 import sentry_sdk
@@ -265,12 +266,12 @@ EXPLORER_SQL_WHITELIST = {
 # browse the schema) are for staff only. Everybody else uses the saved queries
 # through the reports pages (insitu/views/reports.py), which have their own
 # permission checks.
-def EXPLORER_PERMISSION_VIEW(request):
+def staff_only(request):
     return request.user.is_staff
 
 
-def EXPLORER_PERMISSION_CHANGE(request):
-    return request.user.is_staff
+EXPLORER_PERMISSION_VIEW = staff_only
+EXPLORER_PERMISSION_CHANGE = staff_only
 
 
 EXPLORER_DEFAULT_CONNECTION = "explorer"
@@ -370,7 +371,10 @@ CACHES = {
     "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
     "ratelimit": {
         "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
-        "LOCATION": env("RATELIMIT_CACHE_DIR", default="/tmp/insitu-ratelimit"),
+        "LOCATION": env(
+            "RATELIMIT_CACHE_DIR",
+            default=os.path.join(tempfile.gettempdir(), "insitu-ratelimit"),
+        ),
     },
 }
 # Failed logins allowed per username, and password reset emails per address,
@@ -380,16 +384,12 @@ PASSWORD_RESET_REQUESTS_LIMIT = env.int("PASSWORD_RESET_REQUESTS_LIMIT", default
 RATELIMIT_WINDOW = env.int("RATELIMIT_WINDOW", default=15 * 60)
 
 # Content Security Policy (django-csp 4)
-# Scripts: only from these hosts or inline with the per-request nonce
-# ({{ request.csp_nonce }}); no inline event handlers (onclick=...), no
-# javascript: URLs, no eval. Styles may be inline: the pivot table, jQuery UI
-# and explorer add <style> elements and style= attributes at runtime.
-CSP_SCRIPT_HOSTS = [
-    "https://cdnjs.cloudflare.com",
-    "https://code.jquery.com",
-    "https://matomo.eea.europa.eu",
-]
-CSP_STYLE_HOSTS = ["https://cdnjs.cloudflare.com", "https://code.jquery.com"]
+# Scripts: only our own files (the libraries are in static/vendor), Matomo, or
+# inline with the per-request nonce ({{ request.csp_nonce }}); no inline event
+# handlers (onclick=...), no javascript: URLs, no eval. Styles may be inline:
+# the pivot table, jQuery UI and explorer add <style> elements and style=
+# attributes at runtime.
+MATOMO_ORIGIN = "https://matomo.eea.europa.eu"
 
 
 def _sentry_csp():
@@ -408,16 +408,16 @@ _sentry_origins, _sentry_report_uri = _sentry_csp()
 CONTENT_SECURITY_POLICY = {
     "DIRECTIVES": {
         "default-src": [SELF],
-        "script-src": [SELF, NONCE, *CSP_SCRIPT_HOSTS],
-        "style-src": [SELF, "'unsafe-inline'", *CSP_STYLE_HOSTS],
+        "script-src": [SELF, NONCE, MATOMO_ORIGIN],
+        "style-src": [SELF, "'unsafe-inline'"],
         "img-src": [
             SELF,
             "data:",
-            "https://matomo.eea.europa.eu",
+            MATOMO_ORIGIN,
             "https://cdn.datatables.net",  # explorer sort icons
         ],
-        "font-src": [SELF, "data:", "https://cdnjs.cloudflare.com"],
-        "connect-src": [SELF, "https://matomo.eea.europa.eu", *_sentry_origins],
+        "font-src": [SELF, "data:"],
+        "connect-src": [SELF, MATOMO_ORIGIN, *_sentry_origins],
         "object-src": [NONE],
         "base-uri": [SELF],
         "form-action": [SELF],

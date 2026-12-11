@@ -532,17 +532,13 @@ class DataProviderTransition(
         data_provider.requesting_user = self.request.user
         transition()
         data_provider.save()
-        feedback = ""
         if transition_name == "request_changes":
-            data_provider.feedback = ""
             data_provider.feedback = request.POST.get("feedback", "")
             data_provider.save()
-            feedback = request.POST.get("feedback", "")
-            self.send_mail(data_provider, data_provider.name, feedback)
+            self.send_mail(data_provider, data_provider.name, data_provider.feedback)
         return HttpResponseRedirect(
             reverse("provider:detail", kwargs={"pk": data_provider.pk})
         )
-        raise Http404()
 
 
 class DataProviderClearFeedback(LoggingProtectedCreateView):

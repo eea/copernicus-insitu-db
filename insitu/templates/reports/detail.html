@@ -5,16 +5,15 @@
 {% block title %}Reports - {{ query.title }}{% endblock %}
 
 {% block head %}
-  <link rel="stylesheet" href="{% static 'explorer/css/explorer.css' %}" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+  <script src="{% static 'vendor/jquery-2.1.4/jquery.min.js' %}"></script>
   <script src="{% static 'js/jquery_cookie.js' %}"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.36.0/codemirror.min.css" rel="stylesheet" />
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/pivottable/2.20.0/pivot.min.css" rel="stylesheet" />
+  <link href="{% static 'vendor/codemirror-5.36.0/codemirror.min.css' %}" rel="stylesheet" />
+  <link href="{% static 'vendor/pivottable-2.20.0/pivot.min.css' %}" rel="stylesheet" />
 
   <script src="{% static 'js/jquery-ui.min.js' %}"></script>
   <script src="{% static 'js/explorer.js' %}"></script>
   <script type="text/javascript" nonce="{{request.csp_nonce}}">
-    queryId = "{% firstof query.id 'new' %}";
+    var queryId = "{% firstof query.id 'new' %}";
   </script>
   <script src="{% static 'js/tableExport.js' %}"></script>
   <script src="{% static 'js/jquery.base64.js' %}"></script>
@@ -128,12 +127,12 @@
 
 {% block sql_explorer_scripts %}
   <script src="{% static 'js/jquery_cookie.js' %}"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/list.js/1.5.0/list.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.36.0/codemirror.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.36.0/mode/sql/sql.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.36.0/addon/comment/comment.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/floatthead/2.1.1/jquery.floatThead.min.js"></script>
+  <script src="{% static 'vendor/bootstrap-3.3.7/bootstrap.min.js' %}"></script>
+  <script src="{% static 'vendor/list.js-1.5.0/list.min.js' %}"></script>
+  <script src="{% static 'vendor/codemirror-5.36.0/codemirror.min.js' %}"></script>
+  <script src="{% static 'vendor/codemirror-5.36.0/sql.min.js' %}"></script>
+  <script src="{% static 'vendor/codemirror-5.36.0/comment.min.js' %}"></script>
+  <script src="{% static 'vendor/floatthead-2.1.1/jquery.floatThead.min.js' %}"></script>
   <script src="{% static 'js/pivot.min.js' %}"></script>
   <script src="{% static 'js/xlsx.full.min.js' %}"></script>
 
@@ -143,16 +142,16 @@
     });
 
     $("#pivot-download").click(function() {
-      var head_html = '<head><link rel="stylesheet" href="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"><link rel="stylesheet" href="http://cdnjs.cloudflare.com/ajax/libs/codemirror/5.36.0/codemirror.min.css" ><link rel="stylesheet" href="http://cdnjs.cloudflare.com/ajax/libs/pivottable/2.20.0/pivot.min.css"></head>'
+      var head_html = '<head><link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.36.0/codemirror.min.css" ><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pivottable/2.20.0/pivot.min.css"></head>'
       var blob = new Blob([head_html, $(".pvtRendererArea").first().html()], { type: 'text/plain' });
       if (navigator.msSaveOrOpenBlob) {
-        navigator.msSaveOrOpenBlob(blob, "{{ html_filename }}");
+        navigator.msSaveOrOpenBlob(blob, "{{ html_filename|escapejs }}");
       }
       else {
         var url = window.URL.createObjectURL(blob);
         var a = document.createElement("a");
         a.href = url;
-        a.download = "{{ html_filename }}";
+        a.download = "{{ html_filename|escapejs }}";
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -180,7 +179,7 @@
     }
 
     $('#pivot-download-pdf').click(function () {
-      var head_html = '<html><head><link rel="stylesheet" href="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"><link rel="stylesheet" href="http://cdnjs.cloudflare.com/ajax/libs/codemirror/5.36.0/codemirror.min.css" ><link rel="stylesheet" href="http://cdnjs.cloudflare.com/ajax/libs/pivottable/2.20.0/pivot.min.css"></head><body>'
+      var head_html = '<html><head><link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.36.0/codemirror.min.css" ><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pivottable/2.20.0/pivot.min.css"></head><body>'
       var end = '</body></html>'
       $('.pvtTable').first().find('.pvtTotalLabel').remove()
       $('.pvtTable').first().find('.pvtTotal').remove()
@@ -194,12 +193,12 @@
         if (this.readyState == XMLHttpRequest.DONE && this.status == 200) {
           var blob=new Blob([this.response], {type:"application/pdf"});
           if (navigator.msSaveOrOpenBlob) {
-            navigator.msSaveOrOpenBlob(blob, "{{ pdf_filename }}");
+            navigator.msSaveOrOpenBlob(blob, "{{ pdf_filename|escapejs }}");
           }
           else {
           var link=document.createElement('a');
           link.href=window.URL.createObjectURL(blob);
-          link.download="{{ pdf_filename }}";
+          link.download="{{ pdf_filename|escapejs }}";
           document.body.appendChild(link);
           link.click();
           link.remove();
@@ -217,18 +216,19 @@
       function s2ab(s) {
         var buf = new ArrayBuffer(s.length);
         var view = new Uint8Array(buf)
-        for (var i=0; i<s.length;i++)
+        for (var i=0; i<s.length;i++) {
           view[i] = s.charCodeAt(i) & 0xFF;
-          return buf;
+        }
+        return buf;
       }
       var blob=new Blob([s2ab(wbout)], {type: "application/octet-stream"});
       if (navigator.msSaveOrOpenBlob) {
-        navigator.msSaveOrOpenBlob(blob, "{{ excel_filename }}");
+        navigator.msSaveOrOpenBlob(blob, "{{ excel_filename|escapejs }}");
       }
       else {
         var link=document.createElement('a');
         link.href=window.URL.createObjectURL(blob);
-        link.download="{{ excel_filename }}";
+        link.download="{{ excel_filename|escapejs }}";
         document.body.appendChild(link);
         link.click();
         link.remove();

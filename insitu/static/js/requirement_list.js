@@ -1,36 +1,8 @@
-function updateFilterOptions(filter, option_data) {
-  let select = $('#' + filter);
-  select.find('option').remove();
-  select.append($('<option>', {value: 'All', text: 'All'}));
-  $.each(option_data.options, function (_i, option) {
-    let selected = false;
-    if (option_data.selected == option) {
-      selected = true;
-    }
-    // built as DOM nodes: the options are user-entered names, never parsed as HTML
-    select.append($('<option>', {value: option, text: option, selected: selected}));
-  });
-}
 $(document).ready(function () {
-  var filters = {};
-
-  var queryString = window.location.search.substring(1);
-
-  queryString.split('&').forEach(function(param) {
-    if(!param) {
-      return
-    }
-      var parts = param.split('=');
-      filters[parts[0]] = decodeURIComponent(parts[1]);
-  });
-
-  var isOk = function(value) {
-    return value && value !== 'All'
-  }
-
-  Object.keys(filters).forEach(function(key) {
-    $('#' + key).val(filters[key])
-  })
+  var filters = ListFilters.create([
+    'dissemination', 'quality_control_procedure', 'group', 'product', 'status',
+    'state', 'component'
+  ]);
 
   var bodyProcessing = function (data, row, _column, _node) {
     if (row === 1){
@@ -113,59 +85,19 @@ $(document).ready(function () {
     "ajax": {
       "url": $('#ajax-url').data('ajax-url'),
       "data": function (d) {
-        d.dissemination = $('#dissemination').val();
-        d.quality_control_procedure = $('#quality_control_procedure').val();
-        d.group = $('#group').val();
-        d.product = $('#product').val();
-        d.status = $('#status').val();
-        d.state = $('#state').val();
-        d.component = $('#component').val();
+        filters.addTo(d);
       },
       "dataSrc": function (json) {
-        $.each(json.filters, function (key, value) {
-          updateFilterOptions(key, value);
-        });
+        filters.updateOptions(json.filters);
         return json.data;
       }
     },
     "stateSave": true,
     "stateSaveParams": function (_settings, data) {
-      data.dissemination = $('#dissemination').val();
-      data.quality_control_procedure = $('#quality_control_procedure').val();
-      data.group = $('#group').val();
-      data.product = $('#product').val();
-      data.status = $('#status').val();
-      data.state = $('#state').val();
-      data.component = $('#component').val();
-
-
-      var keys = ['dissemination', 'quality_control_procedure', 'group', 'product', 'status', 'state', 'component']
-      var queryString = ''
-      for(var key of keys) {
-        if(isOk(data[key])) {
-          queryString += `${queryString.length ? "&" : ""}${key}=${encodeURIComponent(data[key])}`
-        }
-      }
-
-      if(queryString.length) {
-        window.history.pushState({}, '', '?' + queryString);
-      } else {
-        window.history.pushState({}, '', window.location.pathname);
-      }
-
+      filters.save(data);
     },
     "stateLoadParams": function (_settings, data) {
-      Object.keys(filters).forEach(function(key) {
-        data[key] = filters[key]
-      })
-    
-      $('#dissemination').val(data.dissemination);
-      $('#quality_control_procedure').val( data.quality_control_procedure);
-      $('#group').val(data.group);
-      $('#product').val(data.product);
-      $('#status').val(data.status);
-      $('#state').val(data.state);
-      $('#component').val(data.component);
+      filters.load(data);
     },
     "drawCallback": function (_settings) {
       let info = $(this).closest('.dataTables_wrapper').find('.dataTables_info');
@@ -193,7 +125,7 @@ $(document).ready(function () {
     ]
   }).fnFilterOnReturn();
 
-  $('#dissemination,#quality_control_procedure,#group,#product,#status,#state,#component').on(
+  $(filters.selector()).on(
     'change', function (_event) {
       let table = $table.DataTable();
       table.ajax.reload();
@@ -201,7 +133,7 @@ $(document).ready(function () {
   );
 
   $('#reset-btn').on('click', function () {
-    $('#dissemination,#quality_control_procedure,#group,#product,#status,#state,#component').val('All');
+    filters.reset();
     let table = $table.DataTable();
     table.state.clear();
     table.ajax.reload();

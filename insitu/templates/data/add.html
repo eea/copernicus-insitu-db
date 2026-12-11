@@ -49,17 +49,17 @@
     {% bootstrap_field form.area required_css_class='required' addon_after='<a target="_blank" href="/help#area"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
 
     <div class="form-group">
-      <label class="control-label">
+      <label class="control-label" for="id_start_time_coverage">
         Temporal
       </label>
       <div class="input-group input-daterange">
         <input type="text" class="input-sm form-control" name="start_time_coverage"
-               id="id_start_time_coverage" data-provide="datepicker"
+               id="id_start_time_coverage" aria-label="Time coverage from" data-provide="datepicker"
                placeholder="Reference time range covered by the data (from - to)"
                value="{{ form.start_time_coverage.value|date:'m/d/Y'}}"/>
         <span class="input-group-addon">to</span>
         <input type="text" class="input-sm form-control" name="end_time_coverage"
-               id="id_end_time_coverage" data-provide="datepicker"
+               id="id_end_time_coverage" aria-label="Time coverage to" data-provide="datepicker"
                placeholder="Reference time range covered by the data (from - to)"
                value="{{ form.end_time_coverage.value|date:'m/d/Y'}}"/>
         <div class="input-group-addon">
