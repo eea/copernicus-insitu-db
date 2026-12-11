@@ -1,10 +1,6 @@
-import os
-
-from django.core.management import call_command
 from django.urls import reverse
 
 from insitu import models
-from insitu.documents import DataProviderDoc
 from insitu.tests import base
 from insitu.utils import soft_deleted
 
@@ -53,9 +49,6 @@ class DataProviderTests(base.FormCheckTestCase):
         }
         self.creator = base.UserFactory(username="New user 1")
         self.client.force_login(self.creator)
-
-        with open(os.devnull, "w") as f:
-            call_command("search_index", "--rebuild", "-f", stdout=f)
 
     def test_list_provider_json(self):
         base.DataProviderFactory(created_by=self.creator)
@@ -803,7 +796,7 @@ class DataProviderTests(base.FormCheckTestCase):
         )
         self.assertEqual(resp.status_code, 302)
         self.check_single_object_deleted(models.DataProvider)
-        self.check_objects_are_soft_deleted(models.DataProvider, DataProviderDoc)
+        self.check_objects_are_soft_deleted(models.DataProvider)
         self.logging()
         self.check_logged_action("deleted", provider)
 
@@ -844,7 +837,7 @@ class DataProviderTests(base.FormCheckTestCase):
         )
         self.assertEqual(resp.status_code, 302)
         self.check_single_object_deleted(models.DataProvider)
-        self.check_objects_are_soft_deleted(models.DataProvider, DataProviderDoc)
+        self.check_objects_are_soft_deleted(models.DataProvider)
         self.logging()
         self.check_logged_action("deleted", provider)
 

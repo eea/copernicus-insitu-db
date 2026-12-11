@@ -5,8 +5,6 @@ services:
         REQFILE: requirements-dev.txt
     environment:
       - DEBUG=1
-    depends_on:
-      - elasticsearch
     ports:
       - 8000:8000
     volumes:
@@ -28,40 +26,6 @@ services:
       - static:/var/local/static
     entrypoint: ["./docker-entrypoint.cron.sh"]
 
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:9.3.1
-    container_name: insitu.elasticsearch
-    environment:
-      - cluster.name=docker-cluster
-      - bootstrap.memory_lock=true
-      - discovery.type=single-node
-      - ELASTIC_PASSWORD=password
-      # - xpack.security.enabled=false
-      - xpack.security.http.ssl.enabled=false
-    ulimits:
-      memlock:
-        soft: -1
-        hard: -1
-    mem_limit: 1g
-    volumes:
-      - esdata:/usr/share/elasticsearch/data
-    ports:
-      - 9200:9200
-
-  elasticsearch_test:
-    environment:
-      - cluster.name=docker-cluster
-      - bootstrap.memory_lock=true
-      - discovery.type=single-node
-      - ELASTIC_PASSWORD=password
-      # - xpack.security.enabled=false
-      - xpack.security.http.ssl.enabled=false
-    ulimits:
-      memlock:
-        soft: -1
-        hard: -1
-    mem_limit: 1g
-
   postfix:
     image: eaudeweb/mailtrap:2.0
     container_name: insitu.mailtrap
@@ -75,16 +39,6 @@ services:
       io.rancher.container.pull_image: always
       io.rancher.scheduler.affinity:host_label_ne: reserved=yes
 
-  kibana:
-    image: docker.elastic.co/kibana/kibana:9.3.1
-    container_name: insitu.kibana
-    ports:
-      - 5601:5601
-
   db:
     ports:
       - "2345:5432"
-
-volumes:
-  esdata:
-    driver: local

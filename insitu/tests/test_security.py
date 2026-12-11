@@ -140,7 +140,7 @@ class PivotPDFTest(base.FormCheckTestCase):
             + '<img src="http://169.254.169.254/latest/meta-data/">'
             + '<img src="http://example.com/x.png">'
             + '<img src="file:///etc/passwd">'
-            + '<link rel="stylesheet" href="http://elasticsearch:9200/_cat/indices">'
+            + '<link rel="stylesheet" href="http://internal-service:8080/admin">'
         )
         with patch.object(
             socket, "create_connection", side_effect=AssertionError("network")
@@ -290,11 +290,12 @@ class SettingsTest(base.FormCheckTestCase):
 
 
 class SearchEscapingTest(base.FormCheckTestCase):
-    def test_escape_phrase(self):
-        from insitu.views.base import escape_phrase
-
-        self.assertEqual(escape_phrase('a" OR name:/.*/'), 'a\\" OR name:/.*/')
-        self.assertEqual(escape_phrase("a\\"), "a\\\\")
+    def test_like_wildcards_are_literal(self):
+        base.ProductFactory(name="Test product")
+        for text in ("%", "_", "Test%product"):
+            resp = self.client.get(reverse("product:json"), {"search[value]": text})
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(resp.json()["recordsFiltered"], 0, text)
 
     def test_query_syntax_is_not_applied(self):
         base.ProductFactory(name="Test product")

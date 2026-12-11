@@ -11,7 +11,6 @@ from django.urls import reverse
 
 from markdownx.models import MarkdownxField
 
-from insitu import signals
 from copernicus.settings import DATA_DATA_PROVIDER_EDITOR_GROUP
 from picklists import models as pickmodels
 
@@ -85,8 +84,6 @@ class SoftDeleteModel(models.Model):
         self._deleted = True
         self.save(using=using)
         self.delete_related()
-        if hasattr(self, "elastic_delete_signal"):
-            self.elastic_delete_signal.send(sender=self)
 
 
 class OwnerHistoryModel(models.Model):
@@ -220,9 +217,6 @@ class Metric(OwnerHistoryModel):
             self.threshold, self.breakthrough, self.goal
         )
 
-    def to_elastic_search_format(self):
-        return str(self)
-
 
 class CopernicusService(models.Model):
     acronym = models.CharField(max_length=10, null=True)
@@ -269,7 +263,6 @@ class Requirement(OwnerHistoryModel, ValidationWorkflowModel, SoftDeleteModel):
         ("ProductRequirement", "requirement"),
         ("DataRequirement", "requirement"),
     ]
-    elastic_delete_signal = signals.requirement_deleted
 
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
@@ -367,7 +360,6 @@ class Product(SoftDeleteModel):
     related_objects = [
         ("ProductRequirement", "product"),
     ]
-    elastic_delete_signal = signals.product_deleted
 
     acronym = models.CharField(max_length=75, blank=True)
     name = models.CharField(max_length=200)
@@ -455,7 +447,6 @@ class DataProvider(OwnerHistoryModel, ValidationWorkflowModel, SoftDeleteModel):
         ("DataProviderDetails", "data_provider"),
         ("DataProviderRelation", "provider"),
     ]
-    elastic_delete_signal = signals.data_provider_deleted
     edmo = models.IntegerField(blank=True, null=True)
     name = models.CharField(max_length=255)
     native_name = models.CharField(max_length=255, blank=True, default="")
@@ -486,17 +477,6 @@ class DataProvider(OwnerHistoryModel, ValidationWorkflowModel, SoftDeleteModel):
         return user.has_perm("change_dataprovider", self) and user.has_perm(
             "delete_dataprovider", self
         )
-
-    def get_elastic_search_data(self):
-        data = dict()
-        details = self.details.first()
-        for field in ["acronym", "address", "phone", "email"]:
-            data[field] = getattr(details, field) if details else "-"
-        data["provider_type"] = (
-            getattr(details, "provider_type").name if details else "-"
-        )
-        data["native_name"] = self.native_name
-        return data
 
     def get_related_objects(self):
         objects = []
@@ -568,10 +548,6 @@ class DataProviderDetails(OwnerHistoryModel, SoftDeleteModel):
     def __str__(self):
         return "Details for {}".format(self.data_provider.name)
 
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        signals.data_provider_updated.send(sender=self)
-
     def has_user_perm(self, user):
         return user.has_perm(
             "change_dataprovider", self.data_provider
@@ -583,7 +559,6 @@ class Data(OwnerHistoryModel, ValidationWorkflowModel, SoftDeleteModel):
         ("DataRequirement", "data"),
         ("DataProviderRelation", "data"),
     ]
-    elastic_delete_signal = signals.data_deleted
 
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)

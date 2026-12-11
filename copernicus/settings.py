@@ -71,7 +71,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "django_elasticsearch_dsl",
     "django_filters",
     "bootstrap3",
     "django_fsm",
@@ -216,23 +215,10 @@ STATIC_ROOT = os.path.join(BASE_DIR, "..", "static/")
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "..", "static/media/")
 
-ELASTICSEARCH_DSL = {
-    "default": {
-        "hosts": env("ELASTICSEARCH_HOST", default="http://elasticsearch:9200"),
-        "http_auth": tuple(
-            os.environ.get("ELASTICSEARCH_AUTH", "elastic:password").split(":")
-        ),
-        "request_timeout": int(os.environ.get("ELASTICSEARCH_REQUEST_TIMEOUT", 120)),
-    },
-}
-
 AUTHENTICATION_BACKENDS = (
     "django.contrib.auth.backends.ModelBackend",  # default
     "guardian.backends.ObjectPermissionBackend",
 )
-
-MAX_RESULT_WINDOW = 10000  # This is ElasticSearch's default, but we define it
-# here explicitly to minimize refactoring in case we ever change it.
 
 LOGGING_CSV_FILENAME = os.environ.get(
     "LOGGING_CSV_FILENAME", "user-actions-logging.csv"
@@ -452,5 +438,3 @@ COUNTRY_MEMBERSHIPS = [
     ("Copernicus", "Copernicus"),
     ("EUMETNET", "EUMETNET"),
 ]
-
-SHOW_MIGRATION_BANNER = env("SHOW_MIGRATION_BANNER", default=False)

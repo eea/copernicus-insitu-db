@@ -4,8 +4,9 @@ from copernicus.settings import SITE_URL
 from django.http import HttpResponseRedirect, Http404, JsonResponse
 from django.urls import reverse, reverse_lazy
 from django_fsm import has_transition_perm
-from django.db.models import Subquery, OuterRef
-from insitu import documents
+from django.db.models import CharField, OuterRef, Prefetch, Subquery, Value
+from django.db.models.functions import Coalesce, Lower
+from django.utils.html import format_html
 from insitu.models import (
     Component,
     DataProvider,
@@ -13,7 +14,6 @@ from insitu.models import (
 )
 from insitu import forms
 from insitu.views.base import (
-    ESDatatableView,
     CreatedByMixin,
     ChangesRequestedMailMixin,
 )
@@ -34,6 +34,7 @@ from insitu.views.protected.permissions import (
     IsDraftObject,
 )
 from insitu.utils import get_choices, WORKFLOW_STATES
+from insitu.views.listing import ListJsonView
 
 from picklists import models as pickmodels
 
@@ -63,33 +64,46 @@ class DataProviderList(ProtectedTemplateView):
         return context
 
 
-class DataProviderListJson(ESDatatableView):
-    columns = [
-        "id",
-        "name",
-        "acronym",
-        "edmo",
-        "address",
-        "phone",
-        "email",
-        "provider_type",
-        "is_network",
-        "state",
-    ]
-    order_columns = columns
-    filter_translation = {
-        "component": "components.name",
-        "country": "countries.name",
+def first_details(field):
+    """A field of the provider's first details, "-" without details (as the
+    columns show)."""
+    return Coalesce(
+        Subquery(
+            DataProviderDetails.objects.filter(data_provider=OuterRef("pk"))
+            .order_by("pk")
+            .values(field)[:1]
+        ),
+        Value("-"),
+        output_field=CharField(),
+    )
+
+
+DETAILS_COLUMNS = {
+    "acronym": "acronym",
+    "address": "address",
+    "phone": "phone",
+    "email": "email",
+    "provider_type": "provider_type__name",
+}
+
+
+class DataProviderListJson(ListJsonView):
+    model = DataProvider
+    filters = {
+        "is_network": "is_network",
+        "provider_type": "details__provider_type__name",
+        "state": "state",
+        "component": (
+            "dataproviderrelation__data__datarequirement__requirement"
+            "__product_requirements__product__component__name"
+        ),
+        "country": "countries__name",
     }
-    filters = ["is_network", "provider_type", "state", "component", "country"]
-    filter_fields = [
-        "is_network",
-        "details__provider_type__name",
-        "state",
-        "data__requirements__products__component__name",
-    ]
-    search_fields = ["id", "name", "native_name", "acronym"]
-    document = documents.DataProviderDoc
+    search_fields = ["name", "native_name", "details__acronym"]
+    sort_columns = {
+        "name": Lower("name"),
+        **{column: first_details(field) for column, field in DETAILS_COLUMNS.items()},
+    }
     permission_classes = (IsPublicUser,)
 
     def get_columns(self):
@@ -116,8 +130,62 @@ class DataProviderListJson(ESDatatableView):
                 "is_network",
                 "state",
             ]
-        self.order_columns = self.columns
         return self.columns
+
+    def get_initial_queryset(self):
+        return DataProvider.objects.prefetch_related(
+            Prefetch(
+                "details",
+                queryset=DataProviderDetails.objects.select_related(
+                    "provider_type"
+                ).order_by("pk"),
+            )
+        )
+
+    def details(self, provider):
+        details = provider.details.all()
+        return details[0] if details else None
+
+    def details_value(self, provider, field):
+        details = self.details(provider)
+        if details is None:
+            return "-"
+        if field == "provider_type":
+            return details.provider_type.name
+        return getattr(details, field)
+
+    def render_name(self, provider):
+        url = reverse("provider:detail", kwargs={"pk": provider.pk})
+        text = format_html("<a href='{}'>{}</a>", url, provider.name)
+        if provider.native_name:
+            return format_html(
+                """
+            {}
+            <span data-toggle="popover" title="Native name: {}"
+                  class="glyphicon glyphicon-info-sign small">
+            </span>
+          """,
+                text,
+                provider.native_name,
+            )
+        return text
+
+    def render_acronym(self, provider):
+        return self.details_value(provider, "acronym")
+
+    def render_address(self, provider):
+        return self.details_value(provider, "address")
+
+    def render_provider_type(self, provider):
+        return self.details_value(provider, "provider_type")
+
+    def render_phone(self, provider):
+        phone = self.details_value(provider, "phone")
+        return format_html('<a href="tel:{}">{}</a>', phone, phone)
+
+    def render_email(self, provider):
+        email = self.details_value(provider, "email")
+        return format_html('<a href="mailto:{}">{}</a>', email, email)
 
 
 class DataProviderDetail(ProtectedDetailView):

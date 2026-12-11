@@ -1,11 +1,7 @@
-import os
-
-from django.core.management import call_command
 from django.urls import reverse
 
 from insitu import models
 from insitu.tests import base
-from insitu.documents import DataDoc
 from insitu.utils import soft_deleted
 
 import datetime
@@ -89,9 +85,6 @@ class DataTests(base.FormCheckTestCase):
 
         self.creator = base.UserFactory(username="User Data")
         self.client.force_login(self.creator)
-
-        with open(os.devnull, "w") as f:
-            call_command("search_index", "--rebuild", "-f", stdout=f)
 
     def _create_clone_data(self, data):
         inspire_themes = [base.InspireThemeFactory(), base.InspireThemeFactory()]
@@ -398,7 +391,7 @@ class DataTests(base.FormCheckTestCase):
         )
         self.assertEqual(resp.status_code, 302)
         self.check_single_object_deleted(models.Data)
-        self.check_objects_are_soft_deleted(models.Data, DataDoc)
+        self.check_objects_are_soft_deleted(models.Data)
         self.logging()
         self.check_logged_action("deleted", data)
 

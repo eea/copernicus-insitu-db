@@ -5,6 +5,8 @@ from django.db import transaction
 from django.db.models.fields.reverse_related import ForeignObjectRel
 from django.http import Http404
 from django.http.response import HttpResponse
+from django.db.models.functions import Lower
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.template import Library
 from openpyxl import Workbook, load_workbook
@@ -12,12 +14,11 @@ from openpyxl.styles import Font
 
 from insitu.exporters import set_cell
 
-from insitu import documents
 from insitu import forms
 from insitu import models
 from insitu.signals import DisableSignals
 from insitu.utils import get_choices
-from insitu.views.base import ESDatatableView
+from insitu.views.listing import ListJsonView, MultiValueSort
 from insitu.views.protected import (
     ProtectedView,
     ProtectedTemplateView,
@@ -68,7 +69,8 @@ class ProductList(ProtectedTemplateView):
         return context
 
 
-class ProductListJson(ESDatatableView):
+class ProductListJson(ListJsonView):
+    model = models.Product
     columns = [
         "id",
         "name",
@@ -79,30 +81,43 @@ class ProductListJson(ESDatatableView):
         "status",
         "area",
     ]
-    order_columns = [
-        "id",
-        "name",
-        "service",
-        "entities.entity",
-        "component",
-        "group",
-        "status",
-        "area",
-    ]
-    filters = ["service", "entity", "component", "group", "status", "area"]
-    filter_translation = {
-        "entity": "entities.entity",
+    column_values = {
+        "service": "component.service.name",
+        "component": "component.name",
+        "group": "group.name",
+        "status": "status.name",
+        "area": "area.name",
     }
-    filter_fields = [
-        "component__service__name",
-        "component__entrusted_entities__acronym",
-        "component__name",
-        "group__name",
-        "status__name",
-        "area__name",
-    ]  # This must be in the same order as `filters`
-    document = documents.ProductDoc
+    filters = {
+        "service": "component__service__name",
+        "entity": "component__entrusted_entities__acronym",
+        "component": "component__name",
+        "group": "group__name",
+        "status": "status__name",
+        "area": "area__name",
+    }
+    search_fields = ["name", "acronym"]
+    sort_columns = {
+        "name": Lower("name"),
+        "service": "component__service__name",
+        "entities": MultiValueSort("component__entrusted_entities__acronym"),
+        "component": "component__name",
+        "group": "group__name",
+        "status": "status__name",
+        "area": "area__name",
+    }
+    select_related = ["component__service", "group", "status", "area"]
+    prefetch_related = ["component__entrusted_entities"]
     permission_classes = (IsPublicUser,)
+
+    def render_name(self, product):
+        url = reverse("product:detail", kwargs={"pk": product.pk})
+        return format_html('<a href="{}">{}</a>', url, product.name)
+
+    def render_entities(self, product):
+        return ", ".join(
+            entity.acronym for entity in product.component.entrusted_entities.all()
+        )
 
 
 class ProductAdd(LoggingProtectedCreateView):
@@ -294,9 +309,6 @@ class ImportProductsView(ProtectedView):
                         )
 
             solve_sql()
-            from django.core.management import call_command
-
-            call_command("search_index", "--rebuild", "-f")
         except BaseException as e:
             print(e, " at product id: ", id_of_product)
             return HttpResponse(status=400)

@@ -81,7 +81,7 @@ pipeline {
       }
       steps {
         // flake8, black and the Django tests, as the app runs: non-root, read-only root filesystem
-        // (the tests use SQLite and an Elasticsearch started by the script)
+        // (the tests use SQLite)
         sh '''TESTS_NAME="$SAFE_BUILD_TAG-tests" sh test/run-tests.sh "$TEST_IMAGE"'''
       }
     }

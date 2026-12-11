@@ -5,14 +5,16 @@ from django.http import Http404
 from django.http.response import HttpResponseRedirect
 from django.urls import reverse_lazy
 
+from django.db.models import CharField, Value
+from django.db.models.functions import Concat, Lower
+from django.utils.html import format_html
 from django_fsm import has_transition_perm
 
-from insitu import documents
 from insitu import forms
 from insitu import models
 from insitu.utils import get_choices, WORKFLOW_STATES
+from insitu.views.listing import ListJsonView, MultiValueSort
 from insitu.views.base import (
-    ESDatatableView,
     CreatedByMixin,
     ChangesRequestedMailMixin,
 )
@@ -171,7 +173,21 @@ class RequirementList(ProtectedTemplateView):
         return context
 
 
-class RequirementListJson(ESDatatableView):
+def metric_sort(field):
+    """Sorts a metric column on its text, as shown: "T: ... - B: ... - G: ..."."""
+    return Concat(
+        Value("T: "),
+        field + "__threshold",
+        Value(" - B: "),
+        field + "__breakthrough",
+        Value(" - G: "),
+        field + "__goal",
+        output_field=CharField(),
+    )
+
+
+class RequirementListJson(ListJsonView):
+    model = models.Requirement
     columns = [
         "id",
         "name",
@@ -188,48 +204,65 @@ class RequirementListJson(ESDatatableView):
         "status",
         "essential_variables",
     ]
-    order_columns = [
-        "id",
-        "name",
+    column_values = {
+        "dissemination": "dissemination.name",
+        "quality_control_procedure": "quality_control_procedure.name",
+        "group": "group.name",
+        "status": "status.name",
+    }
+    filters = {
+        "dissemination": "dissemination__name",
+        "quality_control_procedure": "quality_control_procedure__name",
+        "group": "group__name",
+        "product": "product_requirements__product__name",
+        "status": "status__name",
+        "state": "state",
+        "component": "product_requirements__product__component__name",
+    }
+    sort_columns = {
+        "name": Lower("name"),
+        "dissemination": "dissemination__name",
+        "quality_control_procedure": "quality_control_procedure__name",
+        "group": "group__name",
+        "uncertainty": metric_sort("uncertainty"),
+        "update_frequency": metric_sort("update_frequency"),
+        "timeliness": metric_sort("timeliness"),
+        "scale": metric_sort("scale"),
+        "horizontal_resolution": metric_sort("horizontal_resolution"),
+        "vertical_resolution": metric_sort("vertical_resolution"),
+        "status": "status__name",
+        "essential_variables": MultiValueSort(
+            Concat(
+                "essential_variables__domain",
+                Value(" - "),
+                "essential_variables__component",
+                Value(" - "),
+                "essential_variables__parameter",
+                output_field=CharField(),
+            )
+        ),
+    }
+    select_related = [
         "dissemination",
         "quality_control_procedure",
         "group",
+        "status",
         "uncertainty",
         "update_frequency",
         "timeliness",
         "scale",
         "horizontal_resolution",
         "vertical_resolution",
-        "state",
-        "status",
-        "essential_variables.essential_variable",
     ]
-    filter_translation = {
-        "product": "products.product",
-        "component": "components.component",
-    }
-    #  Translates a querystring parameter to an ES Document field with a
-    #  different name.
-    filters = [
-        "dissemination",
-        "quality_control_procedure",
-        "group",
-        "product",
-        "status",
-        "state",
-        "component",
-    ]  # These are the querystring parameters we expect.
-    filter_fields = [
-        "dissemination__name",
-        "quality_control_procedure__name",
-        "group__name",
-        "products__name",
-        "status__name",
-        "state",
-        "products__component__name",
-    ]  # These are the corresponding model fields, in the same order.
-    document = documents.RequirementDoc
+    prefetch_related = ["essential_variables"]
     permission_classes = (IsPublicUser,)
+
+    def render_name(self, requirement):
+        url = reverse("requirement:detail", kwargs={"pk": requirement.pk})
+        return format_html('<a href="{}">{}</a>', url, requirement.name)
+
+    def render_essential_variables(self, requirement):
+        return ", ".join(str(ev) for ev in requirement.essential_variables.all())
 
 
 class RequirementAdd(GetInitialMixin, CreatedByMixin, LoggingProtectedCreateView):

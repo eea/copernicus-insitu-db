@@ -12,7 +12,6 @@ from django.urls import reverse
 
 from copernicus.settings import COUNTRY_MEMBERSHIPS, DEFAULT_FROM_EMAIL, SITE_URL
 from insitu import models
-from insitu import signals
 from picklists import models as picklist_models
 
 
@@ -436,7 +435,6 @@ class RequirementForm(forms.ModelForm):
             requirement = requirement.first()
             for essential_variable in requirement.essential_variables.all():
                 requirement.essential_variables.remove(essential_variable)
-            signals.requirement_updated.send(sender=requirement)
         for essential_variable in essential_variables:
             requirement.essential_variables.add(essential_variable.id)
         return requirement

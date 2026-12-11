@@ -19,17 +19,6 @@ DATABASES = {
     },
 }
 
-ELASTICSEARCH_DSL = {
-    "default": {
-        "hosts": os.environ.get(
-            "ELASTICSEARCH_TEST_HOST", "http://elasticsearch_test:9200"
-        ),
-        "http_auth": tuple(
-            os.environ.get("ELASTICSEARCH_TEST_AUTH", "elastic:password").split(":")
-        ),
-    },
-}
-
 SECRET_KEY = "app_tests_secret_key"
 
 LOGGING_CSV_FILENAME = "test-user-actions.csv"

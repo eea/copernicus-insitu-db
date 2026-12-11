@@ -1,10 +1,6 @@
-import os
-
-from django.core.management import call_command
 from django.urls import reverse
 
 from insitu import models
-from insitu.documents import RequirementDoc
 from insitu.tests import base
 
 
@@ -63,9 +59,6 @@ class RequirementTests(base.FormCheckTestCase):
             "This requirement is a duplicate. Please use the existing requirement."
         ]
         self.errors["__all__"] = ["At least one metric is required."]
-
-        with open(os.devnull, "w") as f:
-            call_command("search_index", "--rebuild", "-f", stdout=f)
 
     def _create_clone_data(self, requirement):
         REQUIREMENT_FOR_CLONE = {
@@ -317,7 +310,7 @@ class RequirementTests(base.FormCheckTestCase):
         self.assertEqual(resp.status_code, 302)
         self.check_single_object_deleted(models.Requirement)
         self.check_logged_action("deleted", requirement)
-        self.check_objects_are_soft_deleted(models.Requirement, RequirementDoc)
+        self.check_objects_are_soft_deleted(models.Requirement)
 
     def test_delete_requirement_related_objects(self):
         self.login_creator()
