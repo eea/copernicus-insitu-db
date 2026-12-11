@@ -5,12 +5,9 @@ The Copernicus In-Situ Coordination (GISC) project aimed at linking in-situ data
 The application provides up-to-date information across the
 Copernicus services on in situ data requirements (current and expected), data used, gaps, data providers, access arrangements, and partnerships.
 
-[![Quality gate](https://sonarqube.eea.europa.eu/api/project_badges/measure?project=copernicus-insitu-db&metric=alert_status)](https://sonarqube.eea.europa.eu/dashboard?id=copernicus-insitu-db)
-[![Coverage](https://sonarqube.eea.europa.eu/api/project_badges/measure?project=copernicus-insitu-db&metric=coverage)](https://sonarqube.eea.europa.eu/component_measures?id=copernicus-insitu-db&metric=coverage)
-[![Vulnerabilities](https://sonarqube.eea.europa.eu/api/project_badges/measure?project=copernicus-insitu-db&metric=vulnerabilities)](https://sonarqube.eea.europa.eu/project/issues?id=copernicus-insitu-db&types=VULNERABILITY&resolved=false)
 [![Docker image](https://img.shields.io/docker/v/eeacms/copernicus-insitu-db?sort=semver&label=docker%20image)](https://hub.docker.com/r/eeacms/copernicus-insitu-db/tags)
 
-The tests, the coverage and the image scan run in Jenkins on every push; the results of the master branch are published to [SonarQube](https://sonarqube.eea.europa.eu/dashboard?id=copernicus-insitu-db).
+The tests, the coverage and the image scan run in Jenkins on every push. The results of the master branch are in SonarQube: [quality gate](https://sonarqube.eea.europa.eu/dashboard?id=copernicus-insitu-db), [coverage](https://sonarqube.eea.europa.eu/component_measures?id=copernicus-insitu-db&metric=coverage), [vulnerabilities](https://sonarqube.eea.europa.eu/project/issues?id=copernicus-insitu-db&types=VULNERABILITY&resolved=false).
 
 ## Prerequisites
 
