@@ -805,3 +805,16 @@ class UserLog(models.Model):
     text = models.CharField(max_length=255)
     date = models.DateTimeField()
     user = models.ForeignKey(User, on_delete=models.CASCADE)
+
+
+class PasswordChangeRequired(models.Model):
+    """The user must change their password before using the application
+    (insitu/passwords.py)."""
+
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="password_change_required"
+    )
+    requested_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user} must change their password"

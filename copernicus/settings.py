@@ -102,6 +102,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "insitu.middleware.sentry_middleware",
     "hijack.middleware.HijackUserMiddleware",
+    "insitu.passwords.PasswordChangeRequiredMiddleware",
 ]
 
 if DEBUG_TOOLBAR:

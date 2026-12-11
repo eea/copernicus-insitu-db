@@ -21,9 +21,23 @@ class TeamInline(admin.TabularInline):
     fields = ("teammates",)
 
 
+@admin.action(description="Require a password change at the next login")
+def require_password_change_action(modeladmin, request, queryset):
+    # imported here: insitu.passwords needs the apps to be loaded
+    from insitu.passwords import require_password_change
+
+    marked = require_password_change(queryset)
+    modeladmin.message_user(
+        request,
+        f"{marked} user(s) must change their password at the next login "
+        f"({queryset.count() - marked} already had to).",
+    )
+
+
 class InsituUserAdmin(UserAdmin):
     form = UserEditAdminForm
     inlines = [TeamInline]
+    actions = [require_password_change_action]
     add_form = CreateUserForm
     add_fieldsets = [
         (

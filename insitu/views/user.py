@@ -1,11 +1,12 @@
 from django.contrib import messages
 from django.urls import reverse, reverse_lazy
-from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import login as auth_login, logout as auth_logout
+from django.contrib.auth import update_session_auth_hash
 from django.shortcuts import redirect
 from django.views.generic import FormView, TemplateView
 
 from insitu.models import User
+from insitu.passwords import NewPasswordChangeForm
 from insitu.ratelimit import RateLimitedAuthenticationForm
 from insitu.forms import TeamForm
 from insitu.views.protected import (
@@ -52,7 +53,7 @@ class LogoutView(TemplateView):
 class ChangePasswordView(ProtectedFormView):
     success_url = "/"
     template_name = "auth/change_password.html"
-    form_class = PasswordChangeForm
+    form_class = NewPasswordChangeForm
     permission_classes = (IsAuthenticated,)
     permission_denied_redirect = reverse_lazy("auth:login")
 
@@ -62,7 +63,10 @@ class ChangePasswordView(ProtectedFormView):
         return kwargs
 
     def form_valid(self, form):
-        form.save()
+        user = form.save()
+        # stay logged in: the session is tied to the password hash
+        update_session_auth_hash(self.request, user)
+        messages.success(self.request, "Your password was changed.")
         return super().form_valid(form)
 
 

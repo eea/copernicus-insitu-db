@@ -6,6 +6,7 @@ from django.views.static import serve
 
 from copernicus import settings
 from insitu import views
+from insitu.passwords import NewSetPasswordForm
 from insitu.ratelimit import RateLimitedPasswordResetForm
 from insitu.sitemaps import (
     ProductSitemap,
@@ -255,7 +256,8 @@ urlpatterns = [
     path(
         "reset/<uidb64>/<token>/",
         auth_views.PasswordResetConfirmView.as_view(
-            template_name="auth/password_reset_confirm.html"
+            template_name="auth/password_reset_confirm.html",
+            form_class=NewSetPasswordForm,
         ),
         name="password_reset_confirm",
     ),
