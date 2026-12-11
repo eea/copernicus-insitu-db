@@ -48,9 +48,6 @@ def main():
                 flush=True,
             )
 
-    if env_yes("DJANGO_INDEX_CONTENT"):
-        manage("search_index", "-f", "--rebuild")
-
     args = sys.argv[1:]
     if args:
         os.execv(PYTHON, [PYTHON, "manage.py", *args])

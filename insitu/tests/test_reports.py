@@ -1,5 +1,6 @@
 import gzip
 import json
+import re
 from unittest.mock import patch
 
 from django.test import override_settings
@@ -33,6 +34,24 @@ class ReportsTest(base.FormCheckTestCase):
             )
         self.assertEqual(resp.status_code, 200)
         execute_query_only.assert_not_called()
+
+    def test_report_detail_loads_only_local_files(self):
+        """The libraries are served from our static files: no CDN script or
+        stylesheet the browser would run without an integrity check."""
+        self.client.force_login(self.creator)
+        resp = self.client.get(
+            reverse("reports:detail", kwargs={"query_id": self.query.pk})
+        )
+        content = resp.content.decode()
+        # page tags only (the downloaded HTML file, built in a JS string, may
+        # link to a CDN)
+        found = re.findall(
+            r'^\s*<(?:script|link)[^>]+(?:src|href)="((?:https?:)?//[^"]+)',
+            content,
+            re.M,
+        )
+        self.assertEqual(found, [])
+        self.assertIn("vendor/codemirror-5.36.0/codemirror.min.js", content)
 
     def test_report_json_header_and_rows(self):
         self.client.force_login(self.creator)

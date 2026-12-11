@@ -5,10 +5,12 @@ The Copernicus In-Situ Coordination (GISC) project aimed at linking in-situ data
 The application provides up-to-date information across the
 Copernicus services on in situ data requirements (current and expected), data used, gaps, data providers, access arrangements, and partnerships.
 
-![Build](https://github.com/eea/copernicus-insitu-db/workflows/CI/badge.svg)
-[![Coverage](https://coveralls.io/repos/github/eea/copernicus-insitu-db/badge.svg?branch=master)](https://coveralls.io/github/eea/copernicus-insitu-db?branch=master)
-[![Docker build](https://img.shields.io/docker/automated/eeacms/copernicus-insitu-db)](https://hub.docker.com/r/eeacms/copernicus-insitu-db)
-[![Docker latest version](https://img.shields.io/docker/v/eeacms/copernicus-insitu-db)]()
+[![Quality gate](https://sonarqube.eea.europa.eu/api/project_badges/measure?project=copernicus-insitu-db&metric=alert_status)](https://sonarqube.eea.europa.eu/dashboard?id=copernicus-insitu-db)
+[![Coverage](https://sonarqube.eea.europa.eu/api/project_badges/measure?project=copernicus-insitu-db&metric=coverage)](https://sonarqube.eea.europa.eu/component_measures?id=copernicus-insitu-db&metric=coverage)
+[![Vulnerabilities](https://sonarqube.eea.europa.eu/api/project_badges/measure?project=copernicus-insitu-db&metric=vulnerabilities)](https://sonarqube.eea.europa.eu/project/issues?id=copernicus-insitu-db&types=VULNERABILITY&resolved=false)
+[![Docker image](https://img.shields.io/docker/v/eeacms/copernicus-insitu-db?sort=semver&label=docker%20image)](https://hub.docker.com/r/eeacms/copernicus-insitu-db/tags)
+
+The tests, the coverage and the image scan run in Jenkins on every push; the results of the master branch are published to [SonarQube](https://sonarqube.eea.europa.eu/dashboard?id=copernicus-insitu-db).
 
 ## Prerequisites
 
@@ -47,9 +49,8 @@ Copernicus services on in situ data requirements (current and expected), data us
         docker exec -it insitu.db bash
         psql -v ON_ERROR_STOP=1 -U [psql_username] [psql_database] -f harden_explorer_role.sql
 
-1. Create elasticsearch index and start the development server:
+1. Start the development server:
 
-        python manage.py search_index -f --rebuild
         python manage.py runserver 0.0.0.0:8000
 
 1. Run tests:
@@ -109,18 +110,6 @@ The image has a shell (bash) and the usual tools, also in production: `docker ex
   - create a new regular user and add the user group "ProductEditor"
 * PicklistsEditor
   - create a new staff user and add the user group "PicklistsEditor"
-
-## Ubuntu elasticsearch container error
-
-* If your host runs ubuntu your elasticsearch container may fail to run with the error "bootstrap checks failed". This happens because max map count is set under the value __262144__
-* You can fix this temporarily(till you restart your machine) by running:
-
-        sudo sysctl -w vm.max_map_count=262144
-
-* You can fix this permanently by modifying your max_map_count file:
-
-        sudo vim /proc/sys/vm/max_map_count
-        # Change the value from the file with 262144 and save
 
 # Save to fixtures explorer queries
 
@@ -205,14 +194,13 @@ Commands marked **changes data** modify the database: take a backup (or run them
 * `migrate` – applies the database migrations (also done at start-up when `DJANGO_MIGRATE=yes`).
 * `loaddata explorer` – loads the saved explorer queries (reports) of `insitu/fixtures/explorer.json`.
 * `dumpdata explorer.query > explorer.json` – saves the explorer queries, to update that fixture.
-* `search_index -f --rebuild` – rebuilds the Elasticsearch index of the list pages (also done at start-up when `DJANGO_INDEX_CONTENT=yes`).
 * `collectstatic --noinput` – copies the static files to the static volume (done at build time, and at start-up when `DJANGO_COLLECT_STATIC=yes`).
 * `createsuperuser` – creates an administrator.
 * `check --deploy` – checks the production settings.
 
 ## Scripts in the repository
 
-* `test/run-tests.sh <test image>` – flake8, black and the test suite in the test image, with an Elasticsearch; writes `test-reports/coverage.xml` and `test-reports/tests/junit.xml`. Used by Jenkins.
+* `test/run-tests.sh <test image>` – flake8, black and the test suite in the test image; writes `test-reports/coverage.xml` and `test-reports/tests/junit.xml`. Used by Jenkins.
 * `test/smoke.sh <image>` – starts the image like production (non-root, read-only, PostgreSQL, web and cron) and checks that it serves. Used by Jenkins.
 * `docker/create_views.sql` – the database views the reports are built on. Run with `psql` after changing them.
 * `docker/update_report_queries.sql` – the SQL of the saved reports matching those views. Run after `create_views.sql`; every statement must report `UPDATE 1`.

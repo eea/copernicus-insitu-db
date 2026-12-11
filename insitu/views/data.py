@@ -2,13 +2,14 @@ from django.contrib import messages
 from django.urls import reverse, reverse_lazy
 from django.http import Http404
 from django.http.response import HttpResponseRedirect
+from django.db.models.functions import Lower
+from django.utils.html import format_html
 from django_fsm import has_transition_perm
-from insitu import documents
 from insitu import forms
 from insitu import models
 from insitu.utils import get_choices, WORKFLOW_STATES
+from insitu.views.listing import ListJsonView
 from insitu.views.base import (
-    ESDatatableView,
     CreatedByMixin,
     ChangesRequestedMailMixin,
 )
@@ -73,7 +74,8 @@ class DataList(ProtectedTemplateView):
         return context
 
 
-class DataListJson(ESDatatableView):
+class DataListJson(ListJsonView):
+    model = models.Data
     columns = [
         "id",
         "name",
@@ -88,49 +90,46 @@ class DataListJson(ESDatatableView):
         "state",
         "status",
     ]
-    order_columns = columns
-    filter_translation = {
-        "requirement": "requirements.requirement",
-        "component": "components.name",
-    }
-    filters = [
+    picklists = [
         "update_frequency",
         "area",
         "timeliness",
         "data_policy",
         "data_type",
-        "copernicus_service_product",
         "data_format",
         "quality_control_procedure",
         "dissemination",
-        "requirement",
         "status",
-        "state",
-        "component",
     ]
-    filter_fields = [
-        "update_frequency__name",
-        "area__name",
-        "timeliness__name",
-        "data_policy__name",
-        "data_type__name",
-        "copernicus_service_product",
-        "data_format__name",
-        "quality_control_procedure__name",
-        "dissemination__name",
-        "requirements__name",
-        "status__name",
-        "state",
-        "requirements__products__component__name",
-    ]
-
-    extra_filters = {
-        "requirements___deleted": False,
-        "datarequirement___deleted": False,
+    column_values = {name: name + ".name" for name in picklists}
+    filters = {
+        "update_frequency": "update_frequency__name",
+        "area": "area__name",
+        "timeliness": "timeliness__name",
+        "data_policy": "data_policy__name",
+        "data_type": "data_type__name",
+        "copernicus_service_product": "copernicus_service_product",
+        "data_format": "data_format__name",
+        "quality_control_procedure": "quality_control_procedure__name",
+        "dissemination": "dissemination__name",
+        "requirement": "datarequirement__requirement__name",
+        "status": "status__name",
+        "state": "state",
+        "component": (
+            "datarequirement__requirement__product_requirements__product"
+            "__component__name"
+        ),
     }
-
-    document = documents.DataDoc
+    sort_columns = {
+        "name": Lower("name"),
+        **{name: name + "__name" for name in picklists},
+    }
+    select_related = picklists
     permission_classes = (IsPublicUser,)
+
+    def render_name(self, data):
+        url = reverse("data:detail", kwargs={"pk": data.pk})
+        return format_html('<a href="{}">{}</a>', url, data.name)
 
 
 class DataAdd(CreatedByMixin, LoggingProtectedCreateView):

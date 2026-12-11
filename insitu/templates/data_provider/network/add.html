@@ -61,7 +61,7 @@
   <script src="{% static 'js/select2.min.js' %}"></script>
   <script nonce="{{request.csp_nonce}}">
     $(document).ready(function () {
-      eu_countries = [
+      var eu_countries = [
         'AT', 'BE', 'BG', 'HR','CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
         'DE', 'GR', 'HU', 'IE', 'IT', 'LT', 'LV', 'LU', 'MT', 'NL',
         'PL', 'PT', 'RO', 'SI', 'SK', 'ES', 'SE'
@@ -69,7 +69,7 @@
       $('select').select2({
         allowClear: true
       });
-      input = $('#add_eu_27')
+      var input = $('#add_eu_27')
       input.click(function() {
         if (input.val() == 'Add EU 27 countries'){
           input.val('Remove EU 27 countries');

@@ -1,51 +1,7 @@
-function updateFilterOptions(filter, option_data) {
-  let select = $('#' + filter);
-  select.find('option').remove();
-  select.append($('<option>', {value: 'All', text: 'All'}));
-  $.each(option_data.options, function (_i, option) {
-    let selected = false;
-    let option_label = option;
-    if (option == "true" || option == "Yes" || option == true) {
-      option_label = "Yes";
-    } else if (option == "false" || option == "No" || option == false) {
-      option_label = "No";
-    }
-    if (filter == 'is_network') {
-      if (option_data.selected == 'true' || option_data.selected == 'false') {
-        selected = true;
-      }
-    }
-    else {
-      if (option_data.selected == option) {
-        selected = true;
-      }
-    }
-    // built as DOM nodes: the options are user-entered names, never parsed as HTML
-    select.append($('<option>', {value: option, text: option_label, selected: selected}));
-  });
-}
 $(document).ready(function () {
   var columnIndex = $('#columns-number').data('columns-number');
 
-  var filters = {};
-
-  var queryString = window.location.search.substring(1);
-
-  queryString.split('&').forEach(function(param) {
-    if(!param) {
-      return
-    }
-      var parts = param.split('=');
-      filters[parts[0]] = decodeURIComponent(parts[1]);
-  });
-
-  var isOk = function(value) {
-    return value && value !== 'All'
-  }
-
-  Object.keys(filters).forEach(function(key) {
-    $('#' + key).val(filters[key])
-  })
+  var filters = ListFilters.create(['is_network', 'provider_type', 'state', 'component', 'country']);
 
   var $table = $('#providers').dataTable({
     "processing": true,
@@ -53,16 +9,10 @@ $(document).ready(function () {
     "ajax": {
       "url": $('#ajax-url').data('ajax-url'),
       "data": function (d) {
-        d.is_network = $('#is_network').val();
-        d.provider_type = $('#provider_type').val();
-        d.state = $('#state').val();
-        d.component = $('#component').val();
-        d.country = $('#country').val();
+        filters.addTo(d);
       },
       "dataSrc": function (json) {
-        $.each(json.filters, function (key, value) {
-          updateFilterOptions(key, value);
-        });
+        filters.updateOptions(json.filters);
         return json.data;
       }
     },
@@ -147,36 +97,10 @@ $(document).ready(function () {
   },
   "stateSave": true,
   "stateSaveParams": function (_settings, data) {
-    data.is_network = $('#is_network').val();
-    data.provider_type = $('#provider_type').val();
-    data.state = $('#state').val();
-    data.component = $('#component').val();
-    data.country = $('#country').val();
-
-    var keys = ['is_network', 'provider_type', 'state', 'component', 'country'];
-    var queryString = ''
-    for(var key of keys) {
-      if(isOk(data[key])) {
-        queryString += `${queryString.length ? "&" : ""}${key}=${encodeURIComponent(data[key])}`
-      }
-    }
-
-    if(queryString.length) {
-      window.history.pushState({}, '', '?' + queryString);
-    } else {
-      window.history.pushState({}, '', window.location.pathname);
-    }
+    filters.save(data);
   },
   "stateLoadParams": function (_settings, data) {
-    Object.keys(filters).forEach(function(key) {
-      data[key] = filters[key]
-    })
-
-    $('#is_network').val(data.is_network);
-    $('#provider_type').val(data.provider_type);
-    $('#state').val(data.state);
-    $('#component').val();
-    $('#country').val();
+    filters.load(data);
   },
   "drawCallback": function (_settings) {
     let info = $(this).closest('.dataTables_wrapper').find('.dataTables_info');
@@ -200,13 +124,13 @@ $(document).ready(function () {
   ]
   }).fnFilterOnReturn();
 
-  $('#is_network,#provider_type,#state,#component,#country').on('change', function (_event) {
+  $(filters.selector()).on('change', function (_event) {
     let table = $table.DataTable();
     table.ajax.reload();
   });
 
   $('#reset-btn').on('click', function () {
-    $('#is_network,#provider_type,#state,#component,#country').val('All');
+    filters.reset();
     let table = $table.DataTable();
     table.state.clear();
     table.ajax.reload();

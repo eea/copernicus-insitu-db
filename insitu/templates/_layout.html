@@ -13,7 +13,6 @@
     <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap-theme.min.css' %}"/>
     <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}"/>
     <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}"/>
-    <link rel="stylesheet" type="text/css" href="{% static 'hijack/hijack-styles.css' %}" />
     <link rel="stylesheet" type="text/css" href="{% static 'css/animate.css' %}"/>
     {% block style %}
     {% endblock %}
@@ -53,13 +52,6 @@
   </head>
   <body>
     {% include 'nav.html' %}
-    {% if SHOW_MIGRATION_BANNER %}
-      <div class="alert alert-warning">
-        <p class="font-weight-bold">
-          Due to ongoing service migration happening on the 28<sup>th</sup> May 2026, some website features may experience temporary disruptions. We apologize for the inconvenience.
-        </p>
-      </div>
-    {% endif %}
     <div id="to-print" class="container min-height-550">
       {% block content %}
       {% endblock %}

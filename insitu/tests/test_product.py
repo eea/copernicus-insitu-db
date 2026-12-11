@@ -1,10 +1,6 @@
-import os
-
-from django.core.management import call_command
 from django.urls import reverse
 
 from insitu import models
-from insitu.documents import ProductDoc
 from insitu.tests import base
 
 
@@ -34,9 +30,6 @@ class ProductTests(base.FormCheckTestCase):
             "status": status.pk,
             "area": area.pk,
         }
-
-        with open(os.devnull, "w") as f:
-            call_command("search_index", "--rebuild", "-f", stdout=f)
 
     def test_create_product_fields_required(self):
         data = {}
@@ -174,7 +167,7 @@ class ProductTests(base.FormCheckTestCase):
         self.assertEqual(resp.status_code, 302)
         self.check_logged_action("deleted", product)
         self.check_single_object_deleted(models.Product)
-        self.check_objects_are_soft_deleted(models.Product, ProductDoc)
+        self.check_objects_are_soft_deleted(models.Product)
 
     def test_delete_product_related_objects(self):
         product = base.ProductFactory()
