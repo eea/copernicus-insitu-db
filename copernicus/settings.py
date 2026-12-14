@@ -17,8 +17,14 @@ import tempfile
 from urllib.parse import urlsplit
 
 import sentry_sdk
+import django.utils.version
 from csp.constants import NONCE, NONE, SELF
 from sentry_sdk.integrations.django import DjangoIntegration
+
+# django-cryptography (used by the SQL explorer) declares a development
+# version, so importing it makes Django run `git log` through /bin/sh to build
+# a version suffix.
+django.utils.version.get_git_changeset = lambda: None
 
 env = environ.Env()
 

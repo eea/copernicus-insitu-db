@@ -1,4 +1,6 @@
-from django.test import RequestFactory
+from unittest.mock import patch
+
+from django.test import RequestFactory, SimpleTestCase
 from django.urls import reverse
 
 from insitu.tests import base
@@ -420,3 +422,20 @@ class SentryUserTest(base.FormCheckTestCase):
         set_user.assert_called_once_with(
             {"id": self.creator.id, "username": self.creator.username}
         )
+
+
+class NoShellAtImportTest(SimpleTestCase):
+    """Production does not allow starting a shell. django-cryptography (SQL
+    explorer) declares a development version, for which Django runs `git log`
+    through /bin/sh: that must not happen."""
+
+    def test_development_version_starts_no_process(self):
+        import django.utils.version as version
+
+        cache_clear = getattr(version.get_git_changeset, "cache_clear", None)
+        if cache_clear:
+            cache_clear()  # Django caches the result: really run it again
+        with patch("subprocess.run", side_effect=PermissionError("no shell")), patch(
+            "subprocess.Popen", side_effect=PermissionError("no shell")
+        ):
+            self.assertEqual(version.get_version((2, 2, 0, "alpha", 0)), "2.2")
