@@ -3,7 +3,12 @@ Changelog
 
 * In case of major changes, an email should be sent to all users with the modifications.
 
-4.2.1 (unreleased)
+4.2.2 (2026-12-14)
+------------------
+* Fix the start-up and the cron jobs failing where processes may not start
+  [dianaboiangiu]
+
+4.2.1 (2026-12-11)
 ------------------
 * Fix the reports breaking after a restart with DJANGO_MIGRATE=yes: the
   explorer fixture loaded at start-up now has the new report SQL
