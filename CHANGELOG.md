@@ -3,9 +3,25 @@ Changelog
 
 * In case of major changes, an email should be sent to all users with the modifications.
 
+4.2.3 (2026-12-15)
+------------------
+* Send the CIS2 password reset email (plain text) instead of Django's default
+* Fix the "Add EU 27 countries" button of the data provider network forms
+* Use a random key instead of a fixed one when running locally with DEBUG and
+  no SECRET_KEY
+* SonarQube clean-up: shared form fields and EU 27 script, unused variables,
+  URL name constants, simpler list sorting code
+* Faster country and standard reports (4 to 6 times fewer database queries,
+  same content); requirements with the same name are listed by id
+* Accessibility: labels connected to their fields, table headers, a keyboard
+  usable "back to top" link; fix the feedback label of the workflow forms and
+  the "Add EU 27 countries" button being a text field
+  [dianaboiangiu]
+
 4.2.2 (2026-12-14)
 ------------------
-* Fix the start-up and the cron jobs failing where processes may not start
+* Fix the start-up and the cron jobs failing where processes may not start: Django no longer runs `git log` through /bin/sh to
+  build the version of django-cryptography
   [dianaboiangiu]
 
 4.2.1 (2026-12-11)
