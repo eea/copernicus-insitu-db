@@ -43,7 +43,7 @@ class Path:
 
     def __init__(self, model, path):
         self.model = model
-        self.path = path
+        self.field_path = path
         self.live = {}  # every soft-deletable model on the way is not deleted
         self.multi = False  # crosses a to-many relation: can match many rows
         current = model
@@ -58,7 +58,7 @@ class Path:
 
     def q(self, lookup, value):
         """The records with a value matching `lookup`, as a Q."""
-        condition = {**self.live, "{}__{}".format(self.path, lookup): value}
+        condition = {**self.live, "{}__{}".format(self.field_path, lookup): value}
         if not self.multi:
             return Q(**condition)
         # A subquery, not a join: a record linked twice is still one row.
@@ -71,7 +71,7 @@ class Path:
         return (
             qs.filter(**self.live)
             .order_by()
-            .values_list(self.path, flat=True)
+            .values_list(self.field_path, flat=True)
             .distinct()
         )
 
@@ -168,23 +168,26 @@ class ListJsonView(BaseDatatableView, ProtectedView):
                 column = None
             descending = self._querydict.get("order[{}][dir]".format(i)) == "desc"
             if column:
-                sort = self.sort_columns.get(column, column)
-                if isinstance(sort, MultiValueSort):
-                    alias = "_sort_{}".format(i)
-                    aggregate = Max if descending else Min
-                    qs = qs.annotate(**{alias: aggregate(sort.expression)})
-                    sort = alias
-                if isinstance(sort, str):
-                    sort = F(sort)
-                # records without a value come last, both ways
-                order.append(
-                    sort.desc(nulls_last=True)
-                    if descending
-                    else sort.asc(nulls_last=True)
-                )
+                qs, sort = self.sort_expression(qs, column, descending, i)
+                order.append(sort)
             i += 1
         # the id breaks ties, so that the pages do not overlap
         return qs.order_by(*order, "pk")
+
+    def sort_expression(self, qs, column, descending, i):
+        """The ordering of one column, and `qs` with what it needs."""
+        sort = self.sort_columns.get(column, column)
+        if isinstance(sort, MultiValueSort):
+            alias = "_sort_{}".format(i)
+            aggregate = Max if descending else Min
+            qs = qs.annotate(**{alias: aggregate(sort.expression)})
+            sort = alias
+        if isinstance(sort, str):
+            sort = F(sort)
+        # records without a value come last, both ways
+        if descending:
+            return qs, sort.desc(nulls_last=True)
+        return qs, sort.asc(nulls_last=True)
 
     def get_order_columns(self):
         return self.get_columns()

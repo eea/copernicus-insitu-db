@@ -40,53 +40,7 @@
   <form action="" method="POST">
     {% csrf_token %}
 
-    {% bootstrap_field form.name required_css_class='required' placeholder="Name from the official website." %}
-
-    {% bootstrap_field form.description placeholder="It must include a comprehensive description of the data along with some technical details, if necessary. Add the weblink to the data if available." %}
-
-    {% bootstrap_field form.update_frequency required_css_class='required' addon_after='<a target="_blank" href="/help#updatefrequency"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
-
-    {% bootstrap_field form.area required_css_class='required' addon_after='<a target="_blank" href="/help#area"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
-
-    <div class="form-group">
-      <label class="control-label" for="id_start_time_coverage">
-        Temporal
-      </label>
-      <div class="input-group input-daterange">
-        <input type="text" class="input-sm form-control" name="start_time_coverage"
-               id="id_start_time_coverage" aria-label="Time coverage from" data-provide="datepicker"
-               placeholder="Reference time range covered by the data (from - to)"
-               value="{{ form.start_time_coverage.value|date:'m/d/Y'}}"/>
-        <span class="input-group-addon">to</span>
-        <input type="text" class="input-sm form-control" name="end_time_coverage"
-               id="id_end_time_coverage" aria-label="Time coverage to" data-provide="datepicker"
-               placeholder="Reference time range covered by the data (from - to)"
-               value="{{ form.end_time_coverage.value|date:'m/d/Y'}}"/>
-        <div class="input-group-addon">
-          <span class="glyphicon glyphicon-th"></span>
-        </div>
-      </div>
-    </div>
-
-    {% bootstrap_field form.timeliness required_css_class='required' addon_after='<a target="_blank" href="/help#timeliness"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
-
-    {% bootstrap_field form.data_policy required_css_class='required' addon_after='<a target="_blank" href="/help#datapolicy"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
-
-    {% bootstrap_field form.data_type required_css_class='required' addon_after='<a target="_blank" href="/help#datatype"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
-
-    {% bootstrap_field form.copernicus_service_product %}
-
-    {% bootstrap_field form.data_format required_css_class='required' addon_after='<a target="_blank" href="/help#dataformat"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
-
-    {% bootstrap_field form.quality_control_procedure required_css_class='required' addon_after='<a target="_blank" href="/help#qualitycontrolprocedure"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
-
-    {% bootstrap_field form.dissemination required_css_class='required' addon_after='<a target="_blank" href="/help#dissemination"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
-
-    {% bootstrap_field form.inspire_themes addon_after='<a target="_blank" href="/help#inspiretheme"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
-
-    {% bootstrap_field form.geographical_coverage required_css_class='required' addon_after='<a target="_blank" href="/help#country"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
-
-    {% bootstrap_field form.status required_css_class='required' addon_after='<a target="_blank" href="/help#status"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
+    {% include "data/_fields.html" %}
 
     <input class="btn btn-primary" type="submit" value="Save"/>
     <a href="{% url 'data:list' %}" class="btn btn-default">Cancel</a>

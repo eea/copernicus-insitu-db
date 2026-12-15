@@ -242,6 +242,24 @@ class PasswordResetRateLimitTest(base.FormCheckTestCase):
         self.assertEqual(len(mail.outbox), 2)
 
 
+class PasswordResetEmailTest(base.FormCheckTestCase):
+    def test_cis2_text_with_working_link(self):
+        from django.core import mail
+        from django.core.cache import caches
+
+        caches["ratelimit"].clear()
+        base.UserFactory(username="resetme", email="reset@example.com")
+        self.client.post(reverse("password_reset"), {"email": "reset@example.com"})
+        self.assertEqual(len(mail.outbox), 1)
+        body = mail.outbox[0].body
+        self.assertIn("resetme CIS2 Account", body)
+        link = next(line for line in body.splitlines() if "://" in line)
+        path = link.split("://", 1)[1].split("/", 1)[1]
+        resp = self.client.get("/" + path, follow=True)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("new_password1", resp.content.decode())
+
+
 class ApiTokenTest(base.FormCheckTestCase):
     url = "/provider/list/json/"
 

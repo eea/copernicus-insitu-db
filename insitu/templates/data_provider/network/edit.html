@@ -61,36 +61,10 @@
   <script src="{% static 'js/select2.min.js' %}"></script>
   <script nonce="{{request.csp_nonce}}">
     $(document).ready(function () {
-      $('select').select2();
-      var eu_countries = [
-        'AT', 'BE', 'BG', 'HR','CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
-        'DE', 'GR', 'HU', 'IE', 'IT', 'LT', 'LV', 'LU', 'MT', 'NL',
-        'PL', 'PT', 'RO', 'SI', 'SK', 'ES', 'SE'
-      ]
       $('select').select2({
         allowClear: true
       });
-      var input = $('#add_eu_27')
-      input.click(function() {
-        if (input.val() == 'Add EU 27 countries'){
-          input.val('Remove EU 27 countries');
-          var selected = $('select').select2("val");
-          selected.push.apply(selected, eu_countries);
-          $('select').val(selected);
-          $('select').trigger('change');
-        }
-        else{
-          input.val('Add EU 27 countries');
-          var selected = $('select').select2("val");
-          for (var i = 0; i < eu_countries.length; i++) {
-            selected = selected.filter(function(item){
-              return item !== eu_countries[i]
-            });
-          }
-          $('select').val(selected);
-          $('select').trigger('change');
-        };
-      });
     });
   </script>
+  <script src="{% static 'js/eu_countries.js' %}"></script>
 {% endblock %}

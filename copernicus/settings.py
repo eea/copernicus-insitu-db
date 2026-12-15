@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/1.11/ref/settings/
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 import os
 import tempfile
 from urllib.parse import urlsplit
@@ -46,7 +47,9 @@ SECRET_KEY = env("SECRET_KEY", default="")
 if not SECRET_KEY:
     if not DEBUG:
         raise ImproperlyConfigured("SECRET_KEY must be set when DEBUG is off")
-    SECRET_KEY = "insecure-debug-only-secret-key"
+    # local development only: a new random key at every start (sessions
+    # and password reset links do not survive a restart)
+    SECRET_KEY = get_random_secret_key()
 DEBUG_TOOLBAR = env("DEBUG_TOOLBAR", default=False)
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])

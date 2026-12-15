@@ -1,7 +1,7 @@
 $(document).ready(function () {
   var columnIndex = $('#columns-number').data('columns-number');
 
-  var filters = ListFilters.create(['is_network', 'provider_type', 'state', 'component', 'country']);
+  const filters = ListFilters.create(['is_network', 'provider_type', 'state', 'component', 'country']);
 
   var $table = $('#providers').dataTable({
     "processing": true,

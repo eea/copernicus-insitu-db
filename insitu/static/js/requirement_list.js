@@ -1,5 +1,5 @@
 $(document).ready(function () {
-  var filters = ListFilters.create([
+  const filters = ListFilters.create([
     'dissemination', 'quality_control_procedure', 'group', 'product', 'status',
     'state', 'component'
   ]);

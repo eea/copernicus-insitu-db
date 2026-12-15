@@ -242,6 +242,8 @@ urlpatterns = [
         "password/reset/",
         auth_views.PasswordResetView.as_view(
             template_name="auth/password_reset_form.html",
+            # plain text: nothing in it is HTML-escaped or rendered as HTML
+            email_template_name="auth/password_reset_email.txt",
             form_class=RateLimitedPasswordResetForm,
         ),
         name="password_reset",

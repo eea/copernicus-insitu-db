@@ -179,8 +179,6 @@
     }
 
     $('#pivot-download-pdf').click(function () {
-      var head_html = '<html><head><link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.36.0/codemirror.min.css" ><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pivottable/2.20.0/pivot.min.css"></head><body>'
-      var end = '</body></html>'
       $('.pvtTable').first().find('.pvtTotalLabel').remove()
       $('.pvtTable').first().find('.pvtTotal').remove()
       var html = '<table cellspacing="0" class="pvtTable">' + $('.pvtTable').first().html() + '</table>'

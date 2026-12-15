@@ -30,6 +30,8 @@ from insitu.views.protected import (
 from insitu.views.protected.permissions import IsDraftObject
 from picklists import models as pickmodels
 
+DATA_DETAIL = "data:detail"
+
 
 class DataList(ProtectedTemplateView):
     template_name = "data/list.html"
@@ -128,7 +130,7 @@ class DataListJson(ListJsonView):
     permission_classes = (IsPublicUser,)
 
     def render_name(self, data):
-        url = reverse("data:detail", kwargs={"pk": data.pk})
+        url = reverse(DATA_DETAIL, kwargs={"pk": data.pk})
         return format_html('<a href="{}">{}</a>', url, data.name)
 
 
@@ -215,7 +217,7 @@ class DataAdd(CreatedByMixin, LoggingProtectedCreateView):
 
     def get_success_url(self):
         instance = self.object
-        return reverse("data:detail", kwargs={"pk": instance.pk})
+        return reverse(DATA_DETAIL, kwargs={"pk": instance.pk})
 
 
 class DataEdit(LoggingProtectedUpdateView):
@@ -247,7 +249,7 @@ class DataEdit(LoggingProtectedUpdateView):
         return response
 
     def get_success_url(self):
-        return reverse("data:detail", kwargs={"pk": self.object.pk})
+        return reverse(DATA_DETAIL, kwargs={"pk": self.object.pk})
 
 
 class DataDetail(ProtectedDetailView):
@@ -374,7 +376,7 @@ class DataTransition(ChangesRequestedMailMixin, LoggingTransitionProtectedDetail
 
     def get_success_url(self, **kwargs):
         data = self.get_object(self.get_queryset())
-        return reverse("data:detail", kwargs={"pk": data.pk})
+        return reverse(DATA_DETAIL, kwargs={"pk": data.pk})
 
     def post(self, request, *args, **kwargs):
         data = self.get_object(self.get_queryset())
@@ -411,7 +413,7 @@ class DataTransition(ChangesRequestedMailMixin, LoggingTransitionProtectedDetail
             data.save()
             feedback = request.POST.get("feedback", "")
             self.send_mail(data, data.name, feedback)
-        return HttpResponseRedirect(reverse("data:detail", kwargs={"pk": data.pk}))
+        return HttpResponseRedirect(reverse(DATA_DETAIL, kwargs={"pk": data.pk}))
 
 
 class DataClearFeedback(LoggingProtectedCreateView):
@@ -429,4 +431,4 @@ class DataClearFeedback(LoggingProtectedCreateView):
         data = self.get_object(self.get_queryset())
         data.feedback = ""
         data.save()
-        return HttpResponseRedirect(reverse("data:detail", kwargs={"pk": data.pk}))
+        return HttpResponseRedirect(reverse(DATA_DETAIL, kwargs={"pk": data.pk}))

@@ -1,5 +1,5 @@
 $(document).ready(function () {
-  var filters = ListFilters.create(['service', 'entity', 'component', 'group', 'status', 'area']);
+  const filters = ListFilters.create(['service', 'entity', 'component', 'group', 'status', 'area']);
 
   var $table = $('#products').dataTable({
     "processing": true,

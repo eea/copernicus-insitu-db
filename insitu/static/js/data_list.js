@@ -1,5 +1,5 @@
 $(document).ready(function () {
-  var filters = ListFilters.create([
+  const filters = ListFilters.create([
     'update_frequency', 'area', 'timeliness', 'data_policy', 'data_type',
     'copernicus_service_product', 'data_format', 'quality_control_procedure',
     'dissemination', 'requirement', 'status', 'state', 'component'

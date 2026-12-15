@@ -38,6 +38,8 @@ from insitu.views.listing import ListJsonView
 
 from picklists import models as pickmodels
 
+PROVIDER_DETAIL = "provider:detail"
+
 
 class DataProviderList(ProtectedTemplateView):
     template_name = "data_provider/list.html"
@@ -155,7 +157,7 @@ class DataProviderListJson(ListJsonView):
         return getattr(details, field)
 
     def render_name(self, provider):
-        url = reverse("provider:detail", kwargs={"pk": provider.pk})
+        url = reverse(PROVIDER_DETAIL, kwargs={"pk": provider.pk})
         text = format_html("<a href='{}'>{}</a>", url, provider.name)
         if provider.native_name:
             return format_html(
@@ -268,7 +270,7 @@ class DataProviderAddNetwork(CreatedByMixin, LoggingProtectedCreateView):
         )
 
     def get_success_url(self):
-        return reverse("provider:detail", kwargs={"pk": self.object.pk})
+        return reverse(PROVIDER_DETAIL, kwargs={"pk": self.object.pk})
 
 
 class DataProviderAddNonNetwork(CreatedByMixin, LoggingProtectedCreateView):
@@ -304,7 +306,7 @@ class DataProviderAddNonNetwork(CreatedByMixin, LoggingProtectedCreateView):
         )
 
     def get_success_url(self):
-        return reverse("provider:detail", kwargs={"pk": self.object.pk})
+        return reverse(PROVIDER_DETAIL, kwargs={"pk": self.object.pk})
 
 
 class DataProviderEditNetwork(LoggingProtectedUpdateView):
@@ -353,7 +355,7 @@ class DataProviderEditNetwork(LoggingProtectedUpdateView):
         )
 
     def get_success_url(self):
-        return reverse("provider:detail", kwargs={"pk": self.object.pk})
+        return reverse(PROVIDER_DETAIL, kwargs={"pk": self.object.pk})
 
 
 class DataProviderEditNonNetwork(LoggingProtectedUpdateView):
@@ -400,7 +402,7 @@ class DataProviderEditNonNetwork(LoggingProtectedUpdateView):
         )
 
     def get_success_url(self):
-        return reverse("provider:detail", kwargs={"pk": self.object.pk})
+        return reverse(PROVIDER_DETAIL, kwargs={"pk": self.object.pk})
 
 
 class DataProviderEditNetworkMembers(ProtectedUpdateView):
@@ -424,7 +426,7 @@ class DataProviderEditNetworkMembers(ProtectedUpdateView):
         return response
 
     def get_success_url(self):
-        return reverse("provider:detail", kwargs={"pk": self.object.pk})
+        return reverse(PROVIDER_DETAIL, kwargs={"pk": self.object.pk})
 
 
 class DataProviderDeleteNetwork(LoggingProtectedDeleteView):
@@ -495,7 +497,7 @@ class DataProviderTransition(
 
     def get_success_url(self, **kwargs):
         data_provider = self.get_object(self.get_queryset())
-        return reverse("provider:detail", kwargs={"pk": data_provider.pk})
+        return reverse(PROVIDER_DETAIL, kwargs={"pk": data_provider.pk})
 
     def post(self, request, *args, **kwargs):
         data_provider = self.get_object(self.get_queryset())
@@ -537,7 +539,7 @@ class DataProviderTransition(
             data_provider.save()
             self.send_mail(data_provider, data_provider.name, data_provider.feedback)
         return HttpResponseRedirect(
-            reverse("provider:detail", kwargs={"pk": data_provider.pk})
+            reverse(PROVIDER_DETAIL, kwargs={"pk": data_provider.pk})
         )
 
 
@@ -557,7 +559,7 @@ class DataProviderClearFeedback(LoggingProtectedCreateView):
         provider.feedback = ""
         provider.save()
         return HttpResponseRedirect(
-            reverse("provider:detail", kwargs={"pk": provider.pk})
+            reverse(PROVIDER_DETAIL, kwargs={"pk": provider.pk})
         )
 
 
@@ -681,7 +683,7 @@ class DataProviderListApiView(ProtectedView):
                     for country in provider.countries.all()
                 ],
                 "link": SITE_URL
-                + reverse("provider:detail", kwargs={"pk": provider.id}),
+                + reverse(PROVIDER_DETAIL, kwargs={"pk": provider.id}),
                 "members": [member.id for member in provider.members.all()],
                 "website": provider.website,
                 "components": components,

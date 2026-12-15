@@ -35,6 +35,8 @@ from insitu.views.protected.permissions import (
 )
 from picklists import models as pickmodels
 
+REQUIREMENT_DETAIL = "requirement:detail"
+
 
 class GetInitialMixin:
     def get_requirement(self):
@@ -258,7 +260,7 @@ class RequirementListJson(ListJsonView):
     permission_classes = (IsPublicUser,)
 
     def render_name(self, requirement):
-        url = reverse("requirement:detail", kwargs={"pk": requirement.pk})
+        url = reverse(REQUIREMENT_DETAIL, kwargs={"pk": requirement.pk})
         return format_html('<a href="{}">{}</a>', url, requirement.name)
 
     def render_essential_variables(self, requirement):
@@ -292,7 +294,7 @@ class RequirementAdd(GetInitialMixin, CreatedByMixin, LoggingProtectedCreateView
 
     def get_success_url(self):
         instance = self.object
-        return reverse("requirement:detail", kwargs={"pk": instance.pk})
+        return reverse(REQUIREMENT_DETAIL, kwargs={"pk": instance.pk})
 
 
 class RequirementEdit(GetInitialMixin, LoggingProtectedUpdateView):
@@ -314,7 +316,7 @@ class RequirementEdit(GetInitialMixin, LoggingProtectedUpdateView):
 
     def get_success_url(self):
         instance = self.get_object()
-        return reverse("requirement:detail", kwargs={"pk": instance.pk})
+        return reverse(REQUIREMENT_DETAIL, kwargs={"pk": instance.pk})
 
 
 class RequirementDelete(LoggingProtectedDeleteView):
@@ -365,7 +367,7 @@ class RequirementTransition(
 
     def get_success_url(self, **kwargs):
         requirement = self.get_object(self.get_queryset())
-        return reverse("requirement:detail", kwargs={"pk": requirement.pk})
+        return reverse(REQUIREMENT_DETAIL, kwargs={"pk": requirement.pk})
 
     def post(self, request, *args, **kwargs):
         requirement = self.get_object(self.get_queryset())
@@ -411,7 +413,7 @@ class RequirementTransition(
             feedback = request.POST.get("feedback", "")
             self.send_mail(requirement, requirement.name, feedback)
         return HttpResponseRedirect(
-            reverse("requirement:detail", kwargs={"pk": requirement.pk})
+            reverse(REQUIREMENT_DETAIL, kwargs={"pk": requirement.pk})
         )
 
 
@@ -427,5 +429,5 @@ class RequirementClearFeedback(LoggingProtectedCreateView):
         requirement.feedback = ""
         requirement.save()
         return HttpResponseRedirect(
-            reverse("requirement:detail", kwargs={"pk": requirement.pk})
+            reverse(REQUIREMENT_DETAIL, kwargs={"pk": requirement.pk})
         )

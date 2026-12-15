@@ -23,9 +23,10 @@ var ListFilters = (function () {
   function Filters(keys) {
     this.keys = keys;
     this.initial = fromUrl();
-    Object.keys(this.initial).forEach(function (key) {
-      $('#' + key).val(this.initial[key]);
-    }, this);
+    const initial = this.initial;
+    Object.keys(initial).forEach(function (key) {
+      $('#' + key).val(initial[key]);
+    });
   }
 
   // '#a,#b,...': all the dropdowns, for jQuery
