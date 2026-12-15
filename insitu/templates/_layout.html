@@ -5,6 +5,7 @@
 <html lang="en">
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <meta
       name="description"
       content="CIS2 is an open database designed to record the requirements of the Copernicus services,
@@ -89,10 +90,11 @@
   {% block sql_explorer_scripts %}
   {% endblock %}
   {% if MATOMO %}
-    <!-- Matomo -->
+    {# Matomo #}
     <script type="text/javascript" nonce="{{request.csp_nonce}}">
       var _paq = _paq || [];
       /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+      _paq.push(['setSecureCookie', true]);
       _paq.push(['trackPageView']);
       _paq.push(['enableLinkTracking']);
       (function() {
@@ -104,7 +106,7 @@
       })();
     </script>
     <noscript><p><img src="https://matomo.eea.europa.eu/piwik.php?idsite=26&amp;rec=1" class="border-0" alt="" /></p></noscript>
-    <!-- End Matomo Code -->
+    {# End Matomo Code #}
   {% endif %}
     <footer class="width-100">
       <div  class="container footer-container">

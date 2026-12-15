@@ -374,6 +374,9 @@ EXCLUDE_REPORTS_IDS = [
 # HSTS is set by the ingress: Django does not see the requests as HTTPS.
 SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=not DEBUG)
 CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=not DEBUG)
+# the scripts read the token from the page (<meta name="csrf-token">), not
+# from the cookie
+CSRF_COOKIE_HTTPONLY = True
 
 # Login and password reset attempt counters (insitu/ratelimit.py), shared by
 # the gunicorn workers of a container.

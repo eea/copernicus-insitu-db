@@ -1,4 +1,4 @@
-var csrf_token = $.cookie('csrftoken');
+var csrf_token = $('meta[name="csrf-token"]').attr('content');
 $.ajaxSetup({
     beforeSend: function(xhr) {
         xhr.setRequestHeader("X-CSRFToken", csrf_token);

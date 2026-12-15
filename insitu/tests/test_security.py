@@ -187,6 +187,11 @@ class ContentSecurityPolicyTest(base.FormCheckTestCase):
 
 
 class SecurityHeadersTest(base.FormCheckTestCase):
+    def test_csrf_token_in_page_not_in_scripts_cookie(self):
+        resp = self.client.get(reverse("about"))
+        self.assertTrue(resp.cookies["csrftoken"]["httponly"])
+        self.assertIn('<meta name="csrf-token" content="', resp.content.decode())
+
     def test_pages_not_stored(self):
         resp = self.client.get(reverse("about"))
         self.assertEqual(resp["Cache-Control"], "no-store")

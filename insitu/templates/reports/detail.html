@@ -126,7 +126,6 @@
 {% endblock %}
 
 {% block sql_explorer_scripts %}
-  <script src="{% static 'js/jquery_cookie.js' %}"></script>
   <script src="{% static 'js/bootstrap.min.js' %}"></script>
   <script src="{% static 'vendor/list.js-1.5.0/list.min.js' %}"></script>
   <script src="{% static 'vendor/codemirror-5.36.0/codemirror.min.js' %}"></script>
@@ -163,20 +162,6 @@
 {% block scripts %}
   <script type="text/javascript" nonce="{{request.csp_nonce}}">
 
-    function getCookie(name) {
-      var cookieValue = null;
-      if (document.cookie && document.cookie != '') {
-        var cookies = document.cookie.split(';');
-        for (var i = 0; i < cookies.length; i++) {
-          var cookie = jQuery.trim(cookies[i]);
-          if (cookie.substring(0, name.length + 1) == (name + '=')) {
-            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-            break;
-          }
-        }
-      }
-      return cookieValue;
-    }
 
     $('#pivot-download-pdf').click(function () {
       $('.pvtTable').first().find('.pvtTotalLabel').remove()
@@ -185,7 +170,7 @@
       var xhr = new XMLHttpRequest();
       xhr.open('POST', "{% url 'reports:report_pdf' %}", true);
       xhr.responseType = 'arraybuffer';
-      xhr.setRequestHeader("X-CSRFToken", getCookie('csrftoken'));
+      xhr.setRequestHeader("X-CSRFToken", $('meta[name="csrf-token"]').attr('content'));
       xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8");
       xhr.onreadystatechange = function() {
         if (this.readyState == XMLHttpRequest.DONE && this.status == 200) {
