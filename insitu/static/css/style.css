@@ -9,6 +9,11 @@
   width: 70px;
 }
 
+.back-to-top img {
+  height: 100%;
+  width: 100%;
+}
+
 .blue {
   color: #00529B;
 }
@@ -277,6 +282,15 @@ width: 100%;
 
 .paginate_button:hover {
   border: 0 !important;
+}
+
+/* field names in the popovers: they are not form labels, but look like
+   Bootstrap's labels */
+.popover-field {
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: 5px;
+  font-weight: 700;
 }
 
 .popover {

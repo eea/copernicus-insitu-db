@@ -138,19 +138,19 @@ class DataProviderDuplicatesReportMixin(BaseExcelMixin):
                     dp2_link = self.request.build_absolute_uri(
                         reverse("provider:detail", kwargs={"pk": dp2.id})
                     )
-                    data = [
+                    row = [
                         dp2_link,
                         dp2.name,
                         dp2.website,
                     ]
-                    worksheet.write_row(index, 3, data, self.format_rows)
+                    worksheet.write_row(index, 3, row, self.format_rows)
                     index += 1
             elif len(duplicates) == 1:
                 dp2 = duplicates[0]
                 dp2_link = self.request.build_absolute_uri(
                     reverse("provider:detail", kwargs={"pk": dp2.id})
                 )
-                data = [
+                row = [
                     dp_link,
                     dp.name,
                     dp.website,
@@ -158,6 +158,6 @@ class DataProviderDuplicatesReportMixin(BaseExcelMixin):
                     dp2.name,
                     dp2.website,
                 ]
-                worksheet.write_row(index, 0, data, self.format_rows)
+                worksheet.write_row(index, 0, row, self.format_rows)
                 index += 1
                 continue

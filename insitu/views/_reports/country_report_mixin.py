@@ -193,6 +193,8 @@ class CountryReportExcelMixin(BaseExcelMixin):
                     dataproviderrelation__provider=dp,
                     dataproviderrelation___deleted=fl,
                 )
+                # the requirements and their groups in 2 queries, not 1 per row
+                .prefetch_related("requirements__group")
             ]
             rg = []
             for req_list in requirements:
@@ -359,6 +361,8 @@ class CountryReportExcelMixin(BaseExcelMixin):
                     dataproviderrelation__provider=dp,
                     dataproviderrelation___deleted=fl,
                 )
+                # the requirements and their groups in 2 queries, not 1 per row
+                .prefetch_related("requirements__group")
             ]
             rg = []
             for req_list in requirements:
@@ -673,6 +677,8 @@ class CountryReportPDFMixin(BasePDFMixin):
                     dataproviderrelation__provider=dp,
                     dataproviderrelation___deleted=fl,
                 )
+                # the requirements and their groups in 2 queries, not 1 per row
+                .prefetch_related("requirements__group")
             ]
             rg = []
             for req_list in requirements:
@@ -797,6 +803,8 @@ class CountryReportPDFMixin(BasePDFMixin):
                     dataproviderrelation__provider=dp,
                     dataproviderrelation___deleted=fl,
                 )
+                # the requirements and their groups in 2 queries, not 1 per row
+                .prefetch_related("requirements__group")
             ]
             rg = []
             for req_list in requirements:

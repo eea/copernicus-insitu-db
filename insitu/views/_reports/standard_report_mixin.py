@@ -15,12 +15,35 @@ from reportlab.platypus import (
 
 from django.utils.html import strip_tags
 
+from django.db.models import Prefetch
+
 from insitu.models import (
     Requirement,
     Data,
     DataProvider,
+    DataProviderDetails,
+    DataProviderRelation,
+    DataRequirement,
 )
 from insitu.views._reports.base import BaseExcelMixin, BasePDFMixin
+
+
+def details_by_id():
+    """Prefetch of the providers' details, ordered like details.first()."""
+    return Prefetch(
+        "provider__details",
+        queryset=DataProviderDetails.objects.select_related("provider_type").order_by(
+            "pk"
+        ),
+    )
+
+
+def provider_type_name(provider):
+    """The type of the provider's first details record, from the prefetch."""
+    details = provider.details.all()
+    return getattr(
+        getattr(details[0] if details else None, "provider_type", ""), "name", ""
+    )
 
 
 class StandardReportPDFMixin(BasePDFMixin):
@@ -1376,6 +1399,7 @@ class StandardReportExcelMixin(BaseExcelMixin):
                 )
                 .order_by("requirement__name")
                 .order_by("requirement__name")
+                .select_related("requirement")
             )
             requirement_count = requirements.count()
             if requirement_count >= 2:
@@ -1438,17 +1462,32 @@ class StandardReportExcelMixin(BaseExcelMixin):
                 )
                 .distinct()
                 .order_by("name")
+                # the providers, their details and types in a few queries,
+                # not several per row
+                .prefetch_related(
+                    Prefetch(
+                        "dataproviderrelation_set",
+                        queryset=DataProviderRelation.objects.filter(
+                            _deleted=False, provider__in=self.data_providers
+                        )
+                        .select_related("provider")
+                        .order_by("provider__name", "provider_id"),
+                        to_attr="report_relations",
+                    ),
+                    Prefetch(
+                        "report_relations__provider__details",
+                        # by id: the same record as details.first()
+                        queryset=DataProviderDetails.objects.select_related(
+                            "provider_type"
+                        ).order_by("pk"),
+                    ),
+                )
             )
             for data_object in data_objects:
                 provider_index = data_index
-                for (
-                    data_provider_relation
-                ) in data_object.dataproviderrelation_set.filter(
-                    _deleted=False, provider__in=self.data_providers
-                ).order_by(
-                    "provider__name"
-                ):
+                for data_provider_relation in data_object.report_relations:
                     data_provider = data_provider_relation.provider
+                    details = data_provider.details.all()
                     worksheet.write_row(
                         provider_index,
                         3,
@@ -1456,7 +1495,9 @@ class StandardReportExcelMixin(BaseExcelMixin):
                             data_provider.name,
                             getattr(
                                 getattr(
-                                    data_provider.details.first(), "provider_type", ""
+                                    details[0] if details else None,
+                                    "provider_type",
+                                    "",
                                 ),
                                 "name",
                                 "",
@@ -1557,9 +1598,14 @@ class StandardReportExcelMixin(BaseExcelMixin):
                     product.name,
                     self.format_rows,
                 )
-                for product_requirement in product.product_requirements.filter(
-                    requirement_id__in=self.requirements
-                ).order_by("requirement__name"):
+                for product_requirement in (
+                    product.product_requirements.filter(
+                        requirement_id__in=self.requirements
+                    )
+                    .order_by("requirement__name")
+                    .select_related("requirement", "relevance", "criticality")
+                    .prefetch_related("barriers")
+                ):
                     data = [
                         product_requirement.requirement.name,
                         product_requirement.requirement.id,
@@ -1623,7 +1669,9 @@ class StandardReportExcelMixin(BaseExcelMixin):
                 x.requirement
                 for x in product.product_requirements.filter(
                     requirement_id__in=self.requirements
-                ).order_by("requirement__name")
+                )
+                .select_related("requirement")
+                .order_by("requirement__name")
             ]
             data = (
                 Data.objects.filter(
@@ -1633,14 +1681,22 @@ class StandardReportExcelMixin(BaseExcelMixin):
                 .filter(id__in=self.data)
                 .distinct()
                 .order_by("name")
+                .prefetch_related(
+                    Prefetch(
+                        "datarequirement_set",
+                        queryset=DataRequirement.objects.filter(
+                            requirement_id__in=self.requirements, _deleted=False
+                        )
+                        .select_related("requirement")
+                        .order_by("requirement__name", "requirement_id"),
+                        to_attr="report_requirements",
+                    )
+                )
             )
             data_index = product_index
             for data_object in data:
                 data_requirement_index = data_index
-                data_requirements = data_object.datarequirement_set.filter(
-                    requirement_id__in=self.requirements, _deleted=False
-                ).order_by("requirement__name")
-                for data_requirement in data_requirements:
+                for data_requirement in data_object.report_requirements:
                     worksheet.write_row(
                         data_requirement_index,
                         2,
@@ -1734,7 +1790,9 @@ class StandardReportExcelMixin(BaseExcelMixin):
         ]
         worksheet.write_row("A2", headers, self.format_cols_headers)
         index = 2
-        for data_object in self.data:
+        for data_object in self.data.select_related(
+            "quality_control_procedure", "dissemination", "timeliness"
+        ):
             provider_count = data_object.dataproviderrelation_set.filter(
                 provider__in=self.data_providers
             ).count()
@@ -1747,20 +1805,17 @@ class StandardReportExcelMixin(BaseExcelMixin):
                     data_object.name,
                     self.format_rows,
                 )
-                for (
-                    dataprovider_relation
-                ) in data_object.dataproviderrelation_set.all().order_by(
-                    "provider__name"
+                for dataprovider_relation in (
+                    data_object.dataproviderrelation_set.all()
+                    .order_by("provider__name")
+                    .select_related("provider")
+                    .prefetch_related(details_by_id())
                 ):
                     dataprovider = dataprovider_relation.provider
                     role = dataprovider_relation.get_role_display()
                     row_data = [
                         dataprovider.name,
-                        getattr(
-                            getattr(dataprovider.details.first(), "provider_type", ""),
-                            "name",
-                            "",
-                        ),
+                        provider_type_name(dataprovider),
                         role,
                         getattr(data_object.quality_control_procedure, "name", ""),
                         getattr(data_object.dissemination, "name", ""),

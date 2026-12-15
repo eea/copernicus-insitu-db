@@ -96,7 +96,7 @@
             {% for param, value in query.params.items %}
               <div class="form-group filters-style">
                 <label for="{{ param }}" class="control-label">{{ param }}</label><br>
-                <input id="{{ param }}" class="form-control" value="{{ value }}"/>
+                <input id="{{ param }}" aria-label="{{ param }}" class="form-control" value="{{ value }}"/>
               </div>
               </br>
             {% endfor %}

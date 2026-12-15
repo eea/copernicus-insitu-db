@@ -22,8 +22,8 @@
     <table class="table table-bordered">
     <thead>
       <tr>
-        <td><strong>Name</strong></td>
-        <td><strong>Description</strong></td>
+        <th scope="col">Name</th>
+        <th scope="col">Description</th>
       </tr>
     </thead>
     <tbody>
@@ -174,10 +174,10 @@
     <thead>
       <tr>
         {% if user.is_authenticated %}
-          <td>UID</td>
+          <th scope="col">UID</th>
         {% endif %}
-        <td><strong>Name</strong></td>
-        <td><strong>Description</strong></td>
+        <th scope="col">Name</th>
+        <th scope="col">Description</th>
       </tr>
     </thead>
     <tbody>

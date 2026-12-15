@@ -25,16 +25,16 @@
 
 
     <div class="form-group">
-        <label class="control-label">
+        <label class="control-label" for="id_start_date">
           Period
         </label>
         <div class="input-group input-daterange">
             <input type="text" class="input-sm form-control" name="start_date"
-                   id="id_start_date" data-provide="datepicker" autocomplete="off"
+                   id="id_start_date" aria-label="Period from" data-provide="datepicker" autocomplete="off"
                    value="{{ form.start_date.value|date:'m/d/Y'}}" required/>
             <span class="input-group-addon">to</span>
             <input type="text" class="input-sm form-control" name="end_date"
-                   id="id_end_date" data-provide="datepicker" autocomplete="off"
+                   id="id_end_date" aria-label="Period to" data-provide="datepicker" autocomplete="off"
                    value="{{ form.end_date.value|date:'m/d/Y'}}" required/>
             <div class="input-group-addon">
               <span class="glyphicon glyphicon-th"></span>

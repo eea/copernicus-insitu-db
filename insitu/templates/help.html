@@ -63,7 +63,7 @@
           <thead>
             <tr>
               {% for field in data.fields %}
-                <td><strong>{{ field }}</strong></td>
+                <th scope="col">{{ field }}</th>
               {% endfor %}
             </tr>
           </thead>
@@ -90,7 +90,7 @@
   {% endfor %}
 
 
-<img id="back-to-top" href="#" class="back-to-top" role="button" alt="back-to-top" title="Click to return on the top page" src="{% static "/images/back_to_top_brown.png"  %}">
+<a id="back-to-top" href="#" class="back-to-top" title="Click to return on the top page"><img src="{% static "/images/back_to_top_brown.png"  %}" alt="Back to top"></a>
 
 {% endblock %}
 

@@ -6,25 +6,29 @@
   {% get_metric_value initial name 'goal' as goal %}
 {% endif %}
 
+<label class="control-label" for="id_{{ name }}__threshold">{{ label }}</label>
 <div class="form-group container {% if form.non_field_errors %}has-error{% endif %}">
   <div class=" ">
     <div class="col-md-3">
       <input type="text" name="{{ name }}__threshold"
              maxlength="100" class=" form-control"
              {% if threshold %} value="{{ threshold }}"{% endif %}
-             id="id_{{ name }}__threshold" placeholder="Threshold">
+             id="id_{{ name }}__threshold" placeholder="Threshold"
+             aria-label="{{ label }}: threshold">
     </div>
     <div class="col-md-3">
       <input type="text" name="{{ name }}__breakthrough"
              maxlength="100" class=" form-control"
              {% if breakthrough %} value="{{ breakthrough }}"{% endif %}
-             id="id_{{ name }}__breakthrough" placeholder="Breakthrough">
+             id="id_{{ name }}__breakthrough" placeholder="Breakthrough"
+             aria-label="{{ label }}: breakthrough">
     </div>
     <div class="col-md-3">
       <input type="text" name="{{ name }}__goal" maxlength="100"
-             class=" form-control" id="id_{{ name }}_goal"
+             class=" form-control"
              {% if goal %} value="{{ goal }}"{% endif %}
-             id="id_{{ name }}__goal" placeholder="Goal">
+             id="id_{{ name }}__goal" placeholder="Goal"
+             aria-label="{{ label }}: goal">
     </div>
   </div>
 </div>

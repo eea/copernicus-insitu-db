@@ -38,8 +38,8 @@
         {% csrf_token %}
 
         <div>
-          Previous owner:
-          <select name="old_user" class="form-control select transferMargin inputWidth">
+          <label for="old_user">Previous owner:</label>
+          <select id="old_user" name="old_user" class="form-control select transferMargin inputWidth">
             {% for u in users %}
               <option value="{{ u.id }}">{{ u.first_name }} {{ u.last_name }}</option>
             {% endfor %}
@@ -48,8 +48,8 @@
         </div>
         <br>
         <div>
-          New owner:
-          <select name="new_user" class="form-control select transferMargin inputWidth">
+          <label for="new_user">New owner:</label>
+          <select id="new_user" name="new_user" class="form-control select transferMargin inputWidth">
             {% for u in users %}
               <option value="{{ u.id }}">{{ u.first_name }} {{ u.last_name }}</option>
             {% endfor %}
