@@ -17,6 +17,7 @@ from django.db.models import (
     Q,
 )
 from django.db.models.functions import Lower
+from django.http import HttpResponseBadRequest
 from django_datatables_view.base_datatable_view import BaseDatatableView
 from django.utils.html import conditional_escape
 
@@ -101,6 +102,24 @@ class ListJsonView(BaseDatatableView, ProtectedView):
     # DataTables inserts the cells as HTML: every value is escaped, the links
     # built by the render_<column> methods (format_html) are kept.
     escape_values = True
+
+    # the numbers sent by DataTables: anything else is a bad request (the
+    # package would fail on int()); a length of -1 means all the rows
+    int_params = {"draw": 0, "start": 0, "length": -1}
+
+    def get(self, request, *args, **kwargs):
+        params = request.GET if request.method == "GET" else request.POST
+        for name, minimum in self.int_params.items():
+            value = params.get(name)
+            if value is None:
+                continue
+            try:
+                valid = int(value) >= minimum
+            except ValueError:
+                valid = False
+            if not valid:
+                return HttpResponseBadRequest("Invalid {}".format(name))
+        return super().get(request, *args, **kwargs)
 
     def get_initial_queryset(self):
         return self.model.objects.select_related(*self.select_related)

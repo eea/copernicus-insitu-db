@@ -5,7 +5,7 @@
 {% block title %}Reports - {{ query.title }}{% endblock %}
 
 {% block head %}
-  <script src="{% static 'vendor/jquery-2.1.4/jquery.min.js' %}"></script>
+  <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
   <script src="{% static 'js/jquery_cookie.js' %}"></script>
   <link href="{% static 'vendor/codemirror-5.36.0/codemirror.min.css' %}" rel="stylesheet" />
   <link href="{% static 'vendor/pivottable-2.20.0/pivot.min.css' %}" rel="stylesheet" />
@@ -127,7 +127,7 @@
 
 {% block sql_explorer_scripts %}
   <script src="{% static 'js/jquery_cookie.js' %}"></script>
-  <script src="{% static 'vendor/bootstrap-3.3.7/bootstrap.min.js' %}"></script>
+  <script src="{% static 'js/bootstrap.min.js' %}"></script>
   <script src="{% static 'vendor/list.js-1.5.0/list.min.js' %}"></script>
   <script src="{% static 'vendor/codemirror-5.36.0/codemirror.min.js' %}"></script>
   <script src="{% static 'vendor/codemirror-5.36.0/sql.min.js' %}"></script>
@@ -142,7 +142,7 @@
     });
 
     $("#pivot-download").click(function() {
-      var head_html = '<head><link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.36.0/codemirror.min.css" ><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pivottable/2.20.0/pivot.min.css"></head>'
+      var head_html = '<head><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.36.0/codemirror.min.css" ><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pivottable/2.20.0/pivot.min.css"></head>'
       var blob = new Blob([head_html, $(".pvtRendererArea").first().html()], { type: 'text/plain' });
       if (navigator.msSaveOrOpenBlob) {
         navigator.msSaveOrOpenBlob(blob, "{{ html_filename|escapejs }}");

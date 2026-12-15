@@ -5,7 +5,7 @@
 {% block title %}Manage{% endblock %}
 
 {% block head %}
-  <link rel="stylesheet" href="{% static 'vendor/jquery-ui-1.12.1/jquery-ui.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/jquery-ui-1.14.1/jquery-ui.css' %}">
 {% endblock %}
 
 {% block style %}
@@ -215,7 +215,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'vendor/jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+<script src="{% static 'vendor/jquery-ui-1.14.1/jquery-ui.js' %}"></script>
 <script nonce="{{request.csp_nonce}}">
   $(document).ready(function(){
     $('.datepicker').datepicker({

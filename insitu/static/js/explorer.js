@@ -315,7 +315,7 @@ ExplorerEditor.prototype.bind = function() {
     $.ajax({
       dataType: "json",
       url: "/reports/" + this.queryId + "/json/",
-    }).success(function(results) {
+    }).done(function(results) {
         $(".pivot-table").pivotUI(results, pivotState);
         let tmpHTML = "<div><input class='radio-inline eea-members' type='radio' name='filter_members'>" +
                   "<span style='font-size: 14px;'>EEA members</span></div>" +

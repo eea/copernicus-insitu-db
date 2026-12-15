@@ -186,6 +186,19 @@ class ContentSecurityPolicyTest(base.FormCheckTestCase):
         self.assertIn(f'nonce="{nonce}"', resp.content.decode())
 
 
+class SecurityHeadersTest(base.FormCheckTestCase):
+    def test_pages_not_stored(self):
+        resp = self.client.get(reverse("about"))
+        self.assertEqual(resp["Cache-Control"], "no-store")
+        self.assertIn("camera=()", resp["Permissions-Policy"])
+
+    def test_view_cache_control_kept(self):
+        # django-datatables-view sets its own (never cache) header
+        self.login_creator()
+        resp = self.client.get(reverse("data:json"))
+        self.assertIn("max-age=0", resp["Cache-Control"])
+
+
 class LoginRateLimitTest(base.FormCheckTestCase):
     def setUp(self):
         super().setUp()

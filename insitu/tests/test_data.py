@@ -121,6 +121,21 @@ class DataTests(base.FormCheckTestCase):
         self.assertIsNot(data["recordsTotal"], 0)
         self.assertEqual(data["recordsTotal"], data["recordsFiltered"])
 
+    def test_list_data_json_invalid_paging(self):
+        base.DataFactory(created_by=self.creator)
+        for params in (
+            {"length": "abc"},
+            {"start": "abc"},
+            {"draw": "abc"},
+            {"start": "-5"},
+            {"length": "-5"},
+        ):
+            resp = self.client.get(reverse("data:json"), params)
+            self.assertEqual(resp.status_code, 400, params)
+        resp = self.client.get(reverse("data:json"), {"length": "-1", "draw": "3"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()["draw"], 3)
+
     def test_list_data_json_filter(self):
         base.DataFactory(name="Test data", created_by=self.creator)
         base.DataFactory(name="Other data", created_by=self.creator)
