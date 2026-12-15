@@ -1431,6 +1431,67 @@ class StandardReportExcelMixin(BaseExcelMixin):
                 worksheet.write_row(index, 0, [product.name, "", ""], self.format_rows)
                 index += 1
 
+    def table_4_data(self, requirement):
+        """The data of a requirement, with their providers, their details and
+        types (a few queries, not several per row)."""
+        return (
+            Data.objects.filter(
+                requirements__in=[requirement],
+                datarequirement___deleted=False,
+                datarequirement__requirement__in=self.requirements,
+            )
+            .distinct()
+            .order_by("name")
+            .prefetch_related(
+                Prefetch(
+                    "dataproviderrelation_set",
+                    queryset=DataProviderRelation.objects.filter(
+                        _deleted=False, provider__in=self.data_providers
+                    )
+                    .select_related("provider")
+                    .order_by("provider__name", "provider_id"),
+                    to_attr="report_relations",
+                ),
+                Prefetch(
+                    "report_relations__provider__details",
+                    # by id: the same record as details.first()
+                    queryset=DataProviderDetails.objects.select_related(
+                        "provider_type"
+                    ).order_by("pk"),
+                ),
+            )
+        )
+
+    def write_table_4_data(self, worksheet, data_object, data_index):
+        """Writes the providers of one data, then its name over their rows;
+        returns the next row."""
+        provider_index = data_index
+        for data_provider_relation in data_object.report_relations:
+            data_provider = data_provider_relation.provider
+            worksheet.write_row(
+                provider_index,
+                3,
+                [data_provider.name, provider_type_name(data_provider)],
+                self.format_rows,
+            )
+            provider_index += 1
+        if provider_index == data_index:
+            worksheet.write_row(
+                data_index, 2, [data_object.name, "", ""], self.format_rows
+            )
+        elif provider_index == data_index + 1:
+            worksheet.write_row(data_index, 2, [data_object.name], self.format_rows)
+        else:
+            worksheet.merge_range(
+                data_index,
+                2,
+                provider_index - 1,
+                2,
+                data_object.name,
+                self.format_rows,
+            )
+        return provider_index
+
     def generate_table_4(self, workbook, worksheet):
         worksheet.set_column("A1:A1", 30)
         worksheet.set_column("B1:B1", 20)
@@ -1454,80 +1515,10 @@ class StandardReportExcelMixin(BaseExcelMixin):
         requirement_index = 2
         for requirement in self.requirements:
             data_index = requirement_index
-            data_objects = (
-                Data.objects.filter(
-                    requirements__in=[requirement],
-                    datarequirement___deleted=False,
-                    datarequirement__requirement__in=self.requirements,
+            for data_object in self.table_4_data(requirement):
+                data_index = self.write_table_4_data(
+                    worksheet, data_object, data_index
                 )
-                .distinct()
-                .order_by("name")
-                # the providers, their details and types in a few queries,
-                # not several per row
-                .prefetch_related(
-                    Prefetch(
-                        "dataproviderrelation_set",
-                        queryset=DataProviderRelation.objects.filter(
-                            _deleted=False, provider__in=self.data_providers
-                        )
-                        .select_related("provider")
-                        .order_by("provider__name", "provider_id"),
-                        to_attr="report_relations",
-                    ),
-                    Prefetch(
-                        "report_relations__provider__details",
-                        # by id: the same record as details.first()
-                        queryset=DataProviderDetails.objects.select_related(
-                            "provider_type"
-                        ).order_by("pk"),
-                    ),
-                )
-            )
-            for data_object in data_objects:
-                provider_index = data_index
-                for data_provider_relation in data_object.report_relations:
-                    data_provider = data_provider_relation.provider
-                    details = data_provider.details.all()
-                    worksheet.write_row(
-                        provider_index,
-                        3,
-                        [
-                            data_provider.name,
-                            getattr(
-                                getattr(
-                                    details[0] if details else None,
-                                    "provider_type",
-                                    "",
-                                ),
-                                "name",
-                                "",
-                            ),
-                        ],
-                        self.format_rows,
-                    )
-                    provider_index += 1
-                if provider_index == data_index:
-                    worksheet.write_row(
-                        data_index,
-                        2,
-                        [data_object.name, "", ""],
-                        self.format_rows,
-                    )
-                    data_index = provider_index
-                elif provider_index == data_index + 1:
-                    worksheet.write_row(
-                        data_index, 2, [data_object.name], self.format_rows
-                    )
-                else:
-                    worksheet.merge_range(
-                        data_index,
-                        2,
-                        provider_index - 1,
-                        2,
-                        data_object.name,
-                        self.format_rows,
-                    )
-                data_index = provider_index
             if data_index == requirement_index:
                 worksheet.write_row(
                     requirement_index,
