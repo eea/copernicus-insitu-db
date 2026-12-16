@@ -18,10 +18,10 @@ $(document).ready(function () {
       title: 'CIS2 Data',
       orientation: 'landscape',
       customize: function (doc) {
-        var cols = [];
-        var created = new Date().toDateString();
+        const cols = [];
+        const created = new Date().toDateString();
         cols[0] = { text: 'https://cis2.eea.europa.eu , ' + created, alignment: 'right', margin: [50, 10], };
-        var objFooter = {};
+        const objFooter = {};
         objFooter.columns = cols;
         doc.footer = objFooter;
       }

@@ -3,14 +3,14 @@
    The selected values are kept in the URL and in the table's saved state,
    sent with every request, and the options are replaced by the ones of the
    response (the values of the filtered records). */
-var ListFilters = (function () {
+const ListFilters = (function () {
   function fromUrl() {
-    var values = {};
+    const values = {};
     window.location.search.substring(1).split('&').forEach(function (param) {
       if (!param) {
         return;
       }
-      var parts = param.split('=');
+      const parts = param.split('=');
       values[parts[0]] = decodeURIComponent(parts[1]);
     });
     return values;
@@ -45,7 +45,7 @@ var ListFilters = (function () {
   // DataTables stateSaveParams: saves the values, and shows them in the URL.
   Filters.prototype.save = function (data) {
     this.addTo(data);
-    var params = this.keys.filter(function (key) {
+    const params = this.keys.filter(function (key) {
       return isSet(data[key]);
     }).map(function (key) {
       return key + '=' + encodeURIComponent(data[key]);
@@ -68,11 +68,11 @@ var ListFilters = (function () {
   // Replaces the options of the dropdowns with the ones of the response.
   Filters.prototype.updateOptions = function (options) {
     $.each(options || {}, function (key, optionData) {
-      var select = $('#' + key);
+      const select = $('#' + key);
       select.find('option').remove();
       select.append($('<option>', {value: 'All', text: 'All'}));
       $.each(optionData.options, function (_i, option) {
-        var label = option;
+        let label = option;
         if (typeof option === 'boolean') {
           label = option ? 'Yes' : 'No';
         }
@@ -95,7 +95,6 @@ var ListFilters = (function () {
   // server with the selected filters, the state (page, search, filters) is
   // saved. `options` are the list's own (columns, buttons...).
   Filters.prototype.tableOptions = function (options) {
-    const filters = this;
     return $.extend({
       "processing": true,
       "serverSide": true,
@@ -112,21 +111,22 @@ var ListFilters = (function () {
       },
       "ajax": {
         "url": $('#ajax-url').data('ajax-url'),
-        "data": function (d) {
-          filters.addTo(d);
+        "data": (d) => {
+          this.addTo(d);
         },
-        "dataSrc": function (json) {
-          filters.updateOptions(json.filters);
+        "dataSrc": (json) => {
+          this.updateOptions(json.filters);
           return json.data;
         }
       },
       "stateSave": true,
-      "stateSaveParams": function (_settings, data) {
-        filters.save(data);
+      "stateSaveParams": (_settings, data) => {
+        this.save(data);
       },
-      "stateLoadParams": function (_settings, data) {
-        filters.load(data);
+      "stateLoadParams": (_settings, data) => {
+        this.load(data);
       },
+      // a function, not an arrow: `this` is the table
       "drawCallback": function (_settings) {
         let info = $(this).closest('.dataTables_wrapper').find('.dataTables_info');
         info.toggle(this.api().page.info().recordsDisplay > 9);
@@ -138,15 +138,14 @@ var ListFilters = (function () {
   // changes; the reset button clears the filters, the search and the saved
   // state.
   Filters.prototype.createTable = function (selector, options) {
-    const filters = this;
     const $table = $(selector).dataTable(this.tableOptions(options)).fnFilterOnReturn();
 
-    $(this.selector()).on('change', function (_event) {
+    $(this.selector()).on('change', (_event) => {
       $table.DataTable().ajax.reload();
     });
 
-    $('#reset-btn').on('click', function () {
-      filters.reset();
+    $('#reset-btn').on('click', () => {
+      this.reset();
       let table = $table.DataTable();
       table.state.clear();
       table.ajax.reload();

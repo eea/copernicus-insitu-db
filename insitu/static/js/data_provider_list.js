@@ -1,18 +1,18 @@
 $(document).ready(function () {
-  var columnIndex = $('#columns-number').data('columns-number');
+  const columnIndex = $('#columns-number').data('columns-number');
 
   const filters = ListFilters.create(['is_network', 'provider_type', 'state', 'component', 'country']);
 
   // the cells of the PDF and Excel exports: text instead of the HTML of the
   // page (Buttons 2: the arguments are data, row, column, node)
   function exportBody(data, _row, column, _node) {
-    var table = $('#providers').DataTable();
-    var columnName = table.column(column).header().textContent.trim();
+    const table = $('#providers').DataTable();
+    const columnName = table.column(column).header().textContent.trim();
     if (columnName === "Is network?") {
       return data.includes('bi-check-circle') ? 'Yes' : 'No';
     }
     if (columnName === "Name") {
-      var index = 0;
+      let index = 0;
       if ($.parseHTML(data).length > 1) {
         index = 1;
       }

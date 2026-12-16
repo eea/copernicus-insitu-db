@@ -4,7 +4,7 @@ $(document).ready(function () {
     'state', 'component'
   ]);
 
-  var bodyProcessing = function (data, _row, column, _node) {
+  const bodyProcessing = function (data, _row, column, _node) {
     if (column === 1){
       return $.parseHTML(data)[0].textContent.replace(/^\s+|\s+$/g, '');
     }
