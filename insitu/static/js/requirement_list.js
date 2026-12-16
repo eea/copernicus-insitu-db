@@ -26,17 +26,12 @@ $(document).ready(function () {
     }
     return data;
   }
-  var $table = $('#requirements').dataTable({
-    "processing": true,
-    "serverSide": true,
+
+  filters.createTable('#requirements', {
     "dom": "<'row'<'col-sm-12'B>>" +
       "<'row'<'col-sm-5'i><'col-sm-12'f><'col-sm-4 display-margin'l><'col-sm-8'p>>" +
       "<'row'<'col-sm-12'tr>>" +
       "<'row'<'col-sm-12'p>>",
-    "lengthMenu": [
-      [10, 25, 50, -1],
-      ['10 rows', '25 rows', '50 rows', 'Show all']
-    ],
     "buttons": [{
         extend: 'pdf',
         exportOptions: {
@@ -79,30 +74,6 @@ $(document).ready(function () {
           },
         },
     ],
-    "language": {
-      "infoFiltered": "<span class='green-text'>(filtered from _MAX_ total records)<span>",
-    },
-    "ajax": {
-      "url": $('#ajax-url').data('ajax-url'),
-      "data": function (d) {
-        filters.addTo(d);
-      },
-      "dataSrc": function (json) {
-        filters.updateOptions(json.filters);
-        return json.data;
-      }
-    },
-    "stateSave": true,
-    "stateSaveParams": function (_settings, data) {
-      filters.save(data);
-    },
-    "stateLoadParams": function (_settings, data) {
-      filters.load(data);
-    },
-    "drawCallback": function (_settings) {
-      let info = $(this).closest('.dataTables_wrapper').find('.dataTables_info');
-      info.toggle(this.api().page.info().recordsDisplay > 9);
-    },
     "columnDefs": [
       {
         "render": function (data, _type, _row) {
@@ -122,22 +93,7 @@ $(document).ready(function () {
         "targets": [5, 6, 7, 8, 9, 10],
         "bSortable": false
       }
-    ]
-  }).fnFilterOnReturn();
-
-  $(filters.selector()).on(
-    'change', function (_event) {
-      let table = $table.DataTable();
-      table.ajax.reload();
-    }
-  );
-
-  $('#reset-btn').on('click', function () {
-    filters.reset();
-    let table = $table.DataTable();
-    table.state.clear();
-    table.ajax.reload();
-    table.search('').draw();
+    ],
   });
 
   $('[data-bs-toggle="popover"]').popover({

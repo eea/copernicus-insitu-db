@@ -3,21 +3,8 @@
 {% load utils %}
 
 {% block style %}
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/buttons.bootstrap5.min.css' %}"/>
-  <style nonce="{{request.csp_nonce}}">
-   .container {
-     width:auto!important;
-     max-width:none!important;
-   }
-
-   .filters select {
-     max-width: 120px;
-     margin-right: 10px;
-   }
-  </style>
+  {% include 'bits/datatables_css.html' %}
+  {% include 'bits/list_style.html' %}
 {% endblock %}
 
 {% block title %}
@@ -131,14 +118,7 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{% static 'js/jquery.dataTables.min.js' %}"></script>
-  <script src="{% static 'js/dataTables.bootstrap5.min.js' %}"></script>
-  <script src="{% static 'js/dataTables.buttons.min.js' %}"></script>
-  <script src="{% static 'js/buttons.bootstrap5.min.js' %}"></script>
-  <script src="{% static 'js/buttons.html5.min.js' %}"></script>
-  <script src="{% static 'js/jszip.min.js' %}"></script>
-  <script src="{% static 'js/pdfmake.min.js' %}"></script>
-  <script src="{% static 'js/vfs_fonts.js' %}"></script>
+  {% include 'bits/datatables_js.html' %}
   <script src="{% static 'js/fnFilterOnReturn.js' %}"></script>
   <script src="{% static 'js/list_filters.js' %}"></script>
   <script src="{% static 'js/product_list.js' %}"></script>
