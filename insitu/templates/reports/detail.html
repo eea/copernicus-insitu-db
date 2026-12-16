@@ -5,7 +5,7 @@
 {% block title %}Reports - {{ query.title }}{% endblock %}
 
 {% block head %}
-  <script src="{% static 'vendor/jquery-2.1.4/jquery.min.js' %}"></script>
+  <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
   <script src="{% static 'js/jquery_cookie.js' %}"></script>
   <link href="{% static 'vendor/codemirror-5.36.0/codemirror.min.css' %}" rel="stylesheet" />
   <link href="{% static 'vendor/pivottable-2.20.0/pivot.min.css' %}" rel="stylesheet" />
@@ -90,12 +90,12 @@
   {% if query.params %}
     <div class="row">
       <div class="col-lg-12">
-        <div class="panel panel-default">
-          <div class="panel-heading">Filters</div>
-          <div class="panel-body form-inline filters">
+        <div class="card">
+          <div class="card-header">Filters</div>
+          <div class="card-body filters filters-inline">
             {% for param, value in query.params.items %}
-              <div class="form-group filters-style">
-                <label for="{{ param }}" class="control-label">{{ param }}</label><br>
+              <div class="filters-style">
+                <label for="{{ param }}" class="form-label">{{ param }}</label><br>
                 <input id="{{ param }}" aria-label="{{ param }}" class="form-control" value="{{ value }}"/>
               </div>
               </br>
@@ -126,8 +126,6 @@
 {% endblock %}
 
 {% block sql_explorer_scripts %}
-  <script src="{% static 'js/jquery_cookie.js' %}"></script>
-  <script src="{% static 'vendor/bootstrap-3.3.7/bootstrap.min.js' %}"></script>
   <script src="{% static 'vendor/list.js-1.5.0/list.min.js' %}"></script>
   <script src="{% static 'vendor/codemirror-5.36.0/codemirror.min.js' %}"></script>
   <script src="{% static 'vendor/codemirror-5.36.0/sql.min.js' %}"></script>
@@ -142,7 +140,7 @@
     });
 
     $("#pivot-download").click(function() {
-      var head_html = '<head><link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.36.0/codemirror.min.css" ><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pivottable/2.20.0/pivot.min.css"></head>'
+      var head_html = '<head><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.36.0/codemirror.min.css" ><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pivottable/2.20.0/pivot.min.css"></head>'
       var blob = new Blob([head_html, $(".pvtRendererArea").first().html()], { type: 'text/plain' });
       if (navigator.msSaveOrOpenBlob) {
         navigator.msSaveOrOpenBlob(blob, "{{ html_filename|escapejs }}");
@@ -163,20 +161,6 @@
 {% block scripts %}
   <script type="text/javascript" nonce="{{request.csp_nonce}}">
 
-    function getCookie(name) {
-      var cookieValue = null;
-      if (document.cookie && document.cookie != '') {
-        var cookies = document.cookie.split(';');
-        for (var i = 0; i < cookies.length; i++) {
-          var cookie = jQuery.trim(cookies[i]);
-          if (cookie.substring(0, name.length + 1) == (name + '=')) {
-            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-            break;
-          }
-        }
-      }
-      return cookieValue;
-    }
 
     $('#pivot-download-pdf').click(function () {
       $('.pvtTable').first().find('.pvtTotalLabel').remove()
@@ -185,7 +169,7 @@
       var xhr = new XMLHttpRequest();
       xhr.open('POST', "{% url 'reports:report_pdf' %}", true);
       xhr.responseType = 'arraybuffer';
-      xhr.setRequestHeader("X-CSRFToken", getCookie('csrftoken'));
+      xhr.setRequestHeader("X-CSRFToken", $('meta[name="csrf-token"]').attr('content'));
       xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8");
       xhr.onreadystatechange = function() {
         if (this.readyState == XMLHttpRequest.DONE && this.status == 200) {

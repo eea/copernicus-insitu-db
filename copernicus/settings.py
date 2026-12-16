@@ -82,7 +82,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django_filters",
-    "bootstrap3",
+    "django_bootstrap5",
     "django_fsm",
     "hijack",
     "hijack.contrib.admin",
@@ -103,6 +103,7 @@ MIDDLEWARE = [
     "insitu.health.HealthCheckMiddleware",
     "csp.middleware.CSPMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "insitu.middleware.security_headers_middleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -373,6 +374,9 @@ EXCLUDE_REPORTS_IDS = [
 # HSTS is set by the ingress: Django does not see the requests as HTTPS.
 SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=not DEBUG)
 CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=not DEBUG)
+# the scripts read the token from the page (<meta name="csrf-token">), not
+# from the cookie
+CSRF_COOKIE_HTTPONLY = True
 
 # Login and password reset attempt counters (insitu/ratelimit.py), shared by
 # the gunicorn workers of a container.
@@ -391,6 +395,10 @@ CACHES = {
 LOGIN_FAILURES_LIMIT = env.int("LOGIN_FAILURES_LIMIT", default=10)
 PASSWORD_RESET_REQUESTS_LIMIT = env.int("PASSWORD_RESET_REQUESTS_LIMIT", default=3)
 RATELIMIT_WINDOW = env.int("RATELIMIT_WINDOW", default=15 * 60)
+
+BOOTSTRAP5 = {
+    "field_renderers": {"default": "insitu.bootstrap.CIS2FieldRenderer"},
+}
 
 # Content Security Policy (django-csp 4)
 # Scripts: only our own files (the libraries are in static/vendor), Matomo, or

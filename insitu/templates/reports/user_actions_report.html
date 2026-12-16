@@ -1,12 +1,10 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% load static %}
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
         href="{% static 'css/select2.min.css' %}"/>
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/select2-bootstrap.min.css' %}"/>
   <link rel="stylesheet" type="text/css"
         href="{% static 'css/bootstrap-datetime-picker.min.css' %}"/>
 {% endblock %}
@@ -24,20 +22,20 @@
     {% csrf_token %}
 
 
-    <div class="form-group">
-        <label class="control-label" for="id_start_date">
+    <div class="mb-3">
+        <label class="form-label" for="id_start_date">
           Period
         </label>
         <div class="input-group input-daterange">
-            <input type="text" class="input-sm form-control" name="start_date"
+            <input type="text" class="form-control-sm form-control" name="start_date"
                    id="id_start_date" aria-label="Period from" data-provide="datepicker" autocomplete="off"
                    value="{{ form.start_date.value|date:'m/d/Y'}}" required/>
-            <span class="input-group-addon">to</span>
-            <input type="text" class="input-sm form-control" name="end_date"
+            <span class="input-group-text">to</span>
+            <input type="text" class="form-control-sm form-control" name="end_date"
                    id="id_end_date" aria-label="Period to" data-provide="datepicker" autocomplete="off"
                    value="{{ form.end_date.value|date:'m/d/Y'}}" required/>
-            <div class="input-group-addon">
-              <span class="glyphicon glyphicon-th"></span>
+            <div class="input-group-text">
+              <span class="bi bi-grid-3x3-gap-fill"></span>
             </div>
         </div>
         </div>
@@ -52,13 +50,12 @@
 
     <input class="btn btn-primary" type="submit" name="action" value="Generate Excel" />
     <a href="{% url 'about' %}"
-       class="btn btn-default">Cancel</a>
+       class="btn btn-outline-secondary">Cancel</a>
   </form>
 {% endblock %}
 
 {% block scripts %}
   <script src="{% static 'js/select2.min.js' %}"></script>
-  <script src="{% static 'js/bootstrap.min.js' %}"></script>
   <script src="{% static 'js/bootstrap-datetime-picker.min.js' %}"></script>
   <script nonce="{{request.csp_nonce}}">
     $(document).ready(function () {

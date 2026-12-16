@@ -5,13 +5,15 @@
 <html lang="en">
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <meta
       name="description"
       content="CIS2 is an open database designed to record the requirements of the Copernicus services,
               ESA, and EUMETSAT for in situ data."
     >
-    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap-theme.min.css' %}"/>
     <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}"/>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/cis2-theme.css' %}"/>
+    <link rel="stylesheet" type="text/css" href="{% static 'vendor/bootstrap-icons-1.13.2/bootstrap-icons.min.css' %}"/>
     <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}"/>
     <link rel="stylesheet" type="text/css" href="{% static 'css/animate.css' %}"/>
     {% block style %}
@@ -60,8 +62,10 @@
       {% endblock %}
     </div>
     {% if not no_jquery %}
-      <script src="{% static 'js/jquery-3.2.1.min.js' %}"></script>
+      <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
     {% endif %}
+    {# after jQuery: Bootstrap also registers its jQuery plugins ($.fn.popover...) #}
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
 
     {% block scripts %}
     {% endblock %}
@@ -78,6 +82,11 @@
               align: "center"
             },
             offset: 60,
+            template: '<div data-notify="container" class="col-11 col-sm-4 alert alert-{0}" role="alert">' +
+              '<button type="button" class="btn-close float-end" aria-label="Close" data-notify="dismiss"></button>' +
+              '<span data-notify="icon"></span> <span data-notify="title">{1}</span> ' +
+              '<span data-notify="message">{2}</span>' +
+              '<a href="{3}" target="{4}" data-notify="url"></a></div>',
             animate: {
               enter: 'animated fadeInDown',
               exit: 'animated fadeOutUp'
@@ -89,10 +98,11 @@
   {% block sql_explorer_scripts %}
   {% endblock %}
   {% if MATOMO %}
-    <!-- Matomo -->
+    {# Matomo #}
     <script type="text/javascript" nonce="{{request.csp_nonce}}">
       var _paq = _paq || [];
       /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+      _paq.push(['setSecureCookie', true]);
       _paq.push(['trackPageView']);
       _paq.push(['enableLinkTracking']);
       (function() {
@@ -104,7 +114,7 @@
       })();
     </script>
     <noscript><p><img src="https://matomo.eea.europa.eu/piwik.php?idsite=26&amp;rec=1" class="border-0" alt="" /></p></noscript>
-    <!-- End Matomo Code -->
+    {# End Matomo Code #}
   {% endif %}
     <footer class="width-100">
       <div  class="container footer-container">

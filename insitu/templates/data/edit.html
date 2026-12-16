@@ -1,12 +1,10 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% load static %}
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
         href="{% static 'css/select2.min.css' %}"/>
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/select2-bootstrap.min.css' %}"/>
   <link rel="stylesheet" type="text/css"
         href="{% static 'css/bootstrap-datetime-picker.min.css' %}"/>
 {% endblock %}
@@ -49,13 +47,12 @@
 
     <input class="btn btn-primary" type="submit" value="Save"/>
     <a href="{% url 'data:detail' object.pk %}"
-       class="btn btn-default">Cancel</a>
+       class="btn btn-outline-secondary">Cancel</a>
   </form>
 {% endblock %}
 
 {% block scripts %}
   <script src="{% static 'js/select2.min.js' %}"></script>
-  <script src="{% static 'js/bootstrap.min.js' %}"></script>
   <script src="{% static 'js/bootstrap-datetime-picker.min.js' %}"></script>
   <script nonce="{{request.csp_nonce}}">
     $(document).ready(function () {

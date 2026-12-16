@@ -1,20 +1,22 @@
 <div>
   <div class='row'>
-    <strong class='col-sm-4 col-lg-2 col-lg-2 popover-field'>Name: </strong>
-    <span class='col-sm-8 col-lg-10'>{{ component.name }}</span>
+    <strong class='col-4 popover-field'>Name: </strong>
+    <span class='col-8'>{{ component.name }}</span>
   </div>
   <div class='row'>
-    <strong class='col-sm-4 col-lg-2 popover-field'>Acronym: </strong>
-    <span class='col-sm-8 col-lg-10'>{{ component.acronym }}</span>
+    <strong class='col-4 popover-field'>Acronym: </strong>
+    <span class='col-8'>{{ component.acronym }}</span>
   </div>
   <div class='row'>
-    <strong class='col-sm-4 col-lg-2 popover-field'>Service: </strong>
-    <span class='col-sm-8 col-lg-10'>{{ component.service }}</span>
+    <strong class='col-4 popover-field'>Service: </strong>
+    <span class='col-8'>{{ component.service }}</span>
   </div>
   <div class='row'>
-    <strong class='col-sm-4 col-lg-2 popover-field'>Entrusted Entities: </strong>
-    {% for entity in component.entrusted_entities.all %}
-      <span class='col-sm-8 col-lg-10'>{{ entity }}</span>
-    {% endfor %}
+    <strong class='col-4 popover-field'>Entrusted Entities: </strong>
+    <span class='col-8'>
+      {% for entity in component.entrusted_entities.all %}
+        <span class='d-block'>{{ entity }}</span>
+      {% endfor %}
+    </span>
   </div>
 </div>

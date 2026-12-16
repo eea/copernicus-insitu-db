@@ -163,8 +163,8 @@ class DataProviderListJson(ListJsonView):
             return format_html(
                 """
             {}
-            <span data-toggle="popover" title="Native name: {}"
-                  class="glyphicon glyphicon-info-sign small">
+            <span data-bs-toggle="popover" title="Native name: {}"
+                  class="bi bi-info-circle-fill small">
             </span>
           """,
                 text,

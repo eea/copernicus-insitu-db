@@ -1,5 +1,5 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 
 {% block title %}
   Delete {{ requirement.name }}
@@ -27,7 +27,7 @@
         <input type="hidden" name="confirm" value="1"/>
         <input class="btn btn-danger" type="submit" value="Delete"/>
         <a href="{% url 'requirement:detail' requirement.pk %}"
-           class="btn btn-default">Cancel</a>
+           class="btn btn-outline-secondary">Cancel</a>
       </form>
     </div>
   </div>

@@ -1,5 +1,5 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 
 {% block title %}
   Delete teammate relation with {{ teammate.first_name }} {{ teammate.last_name }}
@@ -25,7 +25,7 @@
       <form method="POST">
         {% csrf_token %}
         <input class="btn btn-danger" type="submit" value="Delete"/>
-        <a href="{% url 'auth:edit_teammates' %}" class="btn btn-default">
+        <a href="{% url 'auth:edit_teammates' %}" class="btn btn-outline-secondary">
             Cancel
         </a>
       </form>

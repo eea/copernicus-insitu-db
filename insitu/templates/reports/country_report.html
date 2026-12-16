@@ -1,12 +1,10 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% load static %}
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
         href="{% static 'css/select2.min.css' %}"/>
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/select2-bootstrap.min.css' %}"/>
 {% endblock %}
 
 {% block title %}Country Report{% endblock %}
@@ -22,9 +20,9 @@
   <form action="" method="POST" style="width: 50%">
     {% csrf_token %}
     {{ countries.0.id }}
-    <div class="form-group">
-      <label class="control-label" for="id_country">Countries</label>
-      <select name="country" class="form-control" required id="id_country">
+    <div class="mb-3">
+      <label class="form-label" for="id_country">Countries</label>
+      <select name="country" class="form-select" required id="id_country">
         {% for country in countries %}
           <option value="{{ country.code }}">{{ country.name }}</option>
         {% endfor %}
@@ -33,7 +31,7 @@
     <input class="btn btn-primary" type="submit" name="action" value="Generate PDF" />
     <input class="btn btn-primary" type="submit" name="action" value="Generate Excel" />
     <a href="{% url 'about' %}"
-       class="btn btn-default">Cancel</a>
+       class="btn btn-outline-secondary">Cancel</a>
   </form>
 
 {% endblock %}

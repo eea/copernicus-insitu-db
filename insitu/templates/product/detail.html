@@ -5,9 +5,9 @@
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/jquery.dataTables.min.css' %}"/>
+        href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/buttons.dataTables.min.css' %}"/>
+        href="{% static 'css/buttons.bootstrap5.min.css' %}"/>
 {% endblock %}
 
 {% block title %}
@@ -17,20 +17,20 @@
 {% block content %}
   <div class="row">
     <span class="margin-left-btn">
-      <a class="btn btn-default btn-sm" href="{% url 'product:list' %}">Back to product list</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'product:list' %}">Back to product list</a>
     </span>
     <h1 class="col-sm-12">
       <span>Product details</span>
       {% if user.is_superuser or user_groups|check_group:PRODUCT_EDITOR_GROUP %}
           {% if user.is_superuser %}
-            <span class="pull-right margin-left-btn">
-            <a class="btn btn-primary pull-right"
+            <span class="float-end margin-left-btn">
+            <a class="btn btn-primary float-end"
                href="{% url 'product:delete' product.pk %}">Delete
                product</a>
             </span>
           {% endif %}
-          <span class="pull-right">
-          <a class="btn btn-primary pull-right" href="{% url 'product:edit' product.pk %}">Edit
+          <span class="float-end">
+          <a class="btn btn-primary float-end" href="{% url 'product:edit' product.pk %}">Edit
             product</a>
           </span>
       {% endif %}
@@ -73,7 +73,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Group
-          <a target="_blank" href="/help#productgroup"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#productgroup"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ product.group }}</td>
       </tr>
@@ -81,7 +81,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Area
-          <a target="_blank" href="/help#area"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#area"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ product.area }}</td>
       </tr>
@@ -89,11 +89,11 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">Component</th>
         <td class="col-md-8 col-sm-6">
-          <span data-toggle="popover"
+          <span data-bs-toggle="popover"
                 title="{{ product.component }}"
-                data-content="{% include 'popovers/component.html' with component=product.component %}">
+                data-bs-content="{% include 'popovers/component.html' with component=product.component %}">
             {{ product.component }}
-            <span class="glyphicon glyphicon-info-sign small"></span>
+            <span class="bi bi-info-circle-fill small"></span>
           </span>
         </td>
       </tr>
@@ -101,11 +101,11 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">Service</th>
         <td class="col-md-8 col-sm-6">
-          <span data-toggle="popover"
+          <span data-bs-toggle="popover"
                 title="{{ product.component.service }}"
-                data-content="{% include 'popovers/service.html' with service=product.component.service %}">
+                data-bs-content="{% include 'popovers/service.html' with service=product.component.service %}">
             {{ product.component.service }}
-            <span class="glyphicon glyphicon-info-sign small"></span>
+            <span class="bi bi-info-circle-fill small"></span>
           </span>
         </td>
       </tr>
@@ -114,11 +114,11 @@
         <th class="col-md-4 col-sm-6">Entrusted Entities</th>
         <td class="col-md-8 col-sm-6">
           {% for entity in product.component.entrusted_entities.all %}
-            <span data-toggle="popover"
+            <span data-bs-toggle="popover"
                   title="{{ entity }}"
-                  data-content="{% include 'popovers/entity.html' with entity=entity %}">
+                  data-bs-content="{% include 'popovers/entity.html' with entity=entity %}">
               {{ entity }}
-              <span class="glyphicon glyphicon-info-sign small"></span>
+              <span class="bi bi-info-circle-fill small"></span>
             </span>
           {% endfor %}
         </td>
@@ -144,7 +144,7 @@
     </h3>
     <div class="col-sm-12">
       <table id="requirements"
-             class="table table-condensed table-bordered table-hover">
+             class="table table-sm table-bordered table-hover">
         <thead>
         <tr>
           <th>UID</th>
@@ -187,18 +187,17 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{% static 'js/bootstrap.min.js' %}"></script>
   <script src="{% static 'js/jquery.dataTables.min.js' %}"></script>
-  <script src="{% static 'js/jquery.dataTables.bootstrap.min.js' %}"></script>
+  <script src="{% static 'js/dataTables.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/dataTables.buttons.min.js' %}"></script>
-  <script src="{% static 'js/buttons.flash.min.js' %}"></script>
+  <script src="{% static 'js/buttons.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/buttons.html5.min.js' %}"></script>
   <script src="{% static 'js/jszip.min.js' %}"></script>
   <script src="{% static 'js/pdfmake.min.js' %}"></script>
   <script src="{% static 'js/vfs_fonts.js' %}"></script>
   <script nonce="{{request.csp_nonce}}">
     $(function () {
-      $('[data-toggle="popover"]').popover({
+      $('[data-bs-toggle="popover"]').popover({
         trigger: 'click',
         placement: 'right',
         html: true,
@@ -206,9 +205,9 @@
       });
 
       $(document).on('click', function (e) {
-        $('[data-toggle="popover"]').each(function () {
+        $('[data-bs-toggle="popover"]').each(function () {
           if (!$(this).is(e.target) && $(this).has(e.target).length === 0 && $('.popover').has(e.target).length === 0) {
-            (($(this).popover('hide').data('bs.popover')||{}).inState||{}).click = false;
+            $(this).popover('hide');
           }
         });
       });

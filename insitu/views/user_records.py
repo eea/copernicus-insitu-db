@@ -23,6 +23,8 @@ from django.contrib import messages
 
 class ChangeNameEmail(ProtectedTemplateView):
     permission_classes = (IsAuthenticated,)
+    # a form of another page posts here: no page of its own
+    http_method_names = ["post"]
 
     def post(self, request):
         current_user = self.request.user

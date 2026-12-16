@@ -9,8 +9,8 @@
     <h1 class="col-sm-12">
       <span>Reports</span>
       {% if user.is_superuser and DEBUG %}
-        <span class="pull-right">
-          <a class="btn btn-primary pull-right margin-left-5" href="{% url 'reports:snapshot' %}">Download database</a>
+        <span class="float-end">
+          <a class="btn btn-primary float-end margin-left-5" href="{% url 'reports:snapshot' %}">Download database</a>
         </span>
       {% endif %}
     </h1>

@@ -1,12 +1,10 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% load static %}
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
         href="{% static 'css/select2.min.css' %}"/>
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/select2-bootstrap.min.css' %}"/>
 {% endblock %}
 
 {% block title %}
@@ -26,7 +24,7 @@
     {% bootstrap_form form %}
     <input class="btn btn-primary" type="submit" value="Save" />
     <a href="{% url 'provider:detail' provider.pk %}"
-       class="btn btn-default">Cancel</a>
+       class="btn btn-outline-secondary">Cancel</a>
   </form>
 {% endblock %}
 

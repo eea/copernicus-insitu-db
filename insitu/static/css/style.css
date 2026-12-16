@@ -37,6 +37,22 @@
   padding-top: 10px;
 }
 
+/* the filters of the lists: label and select on one line, side by side */
+.filters-inline .filters-style {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 10px 0 0;
+}
+
+.filters-inline .filters-style label {
+  margin-bottom: 0;
+}
+
+.filters-inline .filters-style .form-select {
+  width: auto;
+}
+
 .font-weight-bold {
   font-weight: bold;
 }
@@ -121,16 +137,31 @@
   text-align: center;
 }
 
-.navbar-nav>li>a {
-  padding-left: 10px;
-  padding-right: 10px !important;
-}
-
 .extra-nav-style {
   background: #935239;
-  margin: 0;
+  margin: 0 0 20px;
   border: 0;
   border-radius: 0;
+  padding: 0;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+
+.extra-nav-style .navbar-nav .nav-link {
+  color: #F1F1F1;
+  padding: 15px 10px;
+  line-height: 20px;
+}
+
+.extra-nav-style .navbar-nav .nav-link:hover,
+.extra-nav-style .navbar-nav .nav-link:focus {
+  color: white;
+  text-decoration: none;
+}
+
+.extra-nav-style .navbar-nav .nav-link.active {
+  color: #F1F1F1;
+  background: #61332a;
 }
 
 a:focus {
@@ -143,54 +174,35 @@ a:focus {
   margin: 0;
 }
 
-.navbar-default .navbar-nav>li>a {
-   color: #F1F1F1
-}
-.navbar-default .navbar-brand {
+.extra-nav-style .navbar-brand {
   color: #F1F1F1;
   font-size: 24px;
   font-weight: 500;
+  line-height: 20px;
+  padding: 15px 10px;
+  margin: 0;
+  white-space: normal;
 }
 
-
-.navbar-default .navbar-nav>.active>a, .navbar-default .navbar-nav>.active>a:focus, .navbar-default .navbar-nav>.active>a:hover {
-  color: #F1F1F1;
-  background: #61332a;
-}
-
-.extra-navbar-brand>li>a {
-  color: white;
-}
-
-a.extra-navbar-brand {
-  padding-left: 10px !important;
-}
-
-.navbar-default .navbar-brand:focus, .navbar-default .navbar-brand:hover {
+.extra-nav-style .navbar-brand:focus,
+.extra-nav-style .navbar-brand:hover {
   color: white;
   background-color: transparent;
+  text-decoration: none;
+}
+
+.extra-nav-style .navbar-toggler {
+  margin: 10px;
+  border-color: rgba(255, 255, 255, .5);
 }
 
 /* the Logout POST button, looking like the other links of the menu */
 .navbar-logout-form {
   margin: 0;
 }
-.navbar-default .navbar-logout {
+.extra-nav-style .navbar-logout {
   background: none;
   border: 0;
-  color: #F1F1F1;
-  padding: 15px 10px;
-  line-height: 20px;
-}
-.navbar-default .navbar-logout:hover,
-.navbar-default .navbar-logout:focus {
-  color: white;
-  outline: none;
-}
-
-.navbar-default .navbar-nav>li>a:hover {
-  /* background: #61332A; */
-  color: white
 }
 
 .navbar-wrapper {
@@ -215,13 +227,8 @@ a.extra-navbar-brand {
   margin-right: 20px;
 }
 
-.navbar-header {
-  float: left;
-}
-
 .navbar {
   box-shadow: 0 2px 4px 0 rgba(0,0,0,.2);
-
 }
 
 .pannel-default {
@@ -229,7 +236,11 @@ a.extra-navbar-brand {
   border-radius: 5px;
 }
 
-.panel-heading
+.card {
+  margin-bottom: 20px;
+}
+
+.card-header
 {
 background: #935239 !important;
 padding: 10px;
@@ -254,6 +265,7 @@ background: #FBFBFB;
 } */
 
 #main-menu {
+width: 100%;
 display: flex;
 margin: 0;
 padding: 0;
@@ -287,6 +299,8 @@ width: 100%;
 /* field names in the popovers: they are not form labels, but look like
    Bootstrap's labels */
 .popover-field {
+  overflow-wrap: normal;
+  word-break: normal;
   display: inline-block;
   max-width: 100%;
   margin-bottom: 5px;
@@ -328,7 +342,8 @@ width: 100%;
   color: red;
 }
 
-.required .control-label:after {
+.required .form-label:after,
+.required > label:after {
   color: red;
   content: "*";
 }

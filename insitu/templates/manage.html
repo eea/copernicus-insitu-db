@@ -1,18 +1,18 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% load static %}
 
 {% block title %}Manage{% endblock %}
 
 {% block head %}
-  <link rel="stylesheet" href="{% static 'vendor/jquery-ui-1.12.1/jquery-ui.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/jquery-ui-1.14.1/jquery-ui.css' %}">
 {% endblock %}
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/jquery.dataTables.min.css' %}"/>
+        href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/buttons.dataTables.min.css' %}"/>
+        href="{% static 'css/buttons.bootstrap5.min.css' %}"/>
   <style nonce="{{request.csp_nonce}}">
     .transferMargin {
       margin-left: 10px;
@@ -29,8 +29,8 @@
 {% block content %}
   <h1>Manage picklists and products</h1>
 
-  <div class="panel panel-default">
-    <div class="panel-heading">
+  <div class="card">
+    <div class="card-header">
       Transfer ownership
     </div>
     <div class="pannel-body">
@@ -39,7 +39,7 @@
 
         <div>
           <label for="old_user">Previous owner:</label>
-          <select id="old_user" name="old_user" class="form-control select transferMargin inputWidth">
+          <select id="old_user" name="old_user" class="form-select select transferMargin inputWidth">
             {% for u in users %}
               <option value="{{ u.id }}">{{ u.first_name }} {{ u.last_name }}</option>
             {% endfor %}
@@ -49,7 +49,7 @@
         <br>
         <div>
           <label for="new_user">New owner:</label>
-          <select id="new_user" name="new_user" class="form-control select transferMargin inputWidth">
+          <select id="new_user" name="new_user" class="form-select select transferMargin inputWidth">
             {% for u in users %}
               <option value="{{ u.id }}">{{ u.first_name }} {{ u.last_name }}</option>
             {% endfor %}
@@ -78,8 +78,8 @@
     </div>
   </div>
 
-  <div class="panel panel-default">
-    <div class="panel-heading">
+  <div class="card">
+    <div class="card-header">
       <i class="fa fa-newspaper" aria-hidden="true"></i>
       Export picklists
     </div>
@@ -90,8 +90,8 @@
     </div>
   </div>
 
-  <div class="panel panel-default">
-      <div class="panel-heading">
+  <div class="card">
+      <div class="card-header">
         Import picklists
       </div>
       <div class="pannel-body">
@@ -102,9 +102,9 @@
             action="{% url 'pick:import' %}">
         {% csrf_token %}
 
-        <div class="form-group">
-          <label class="control-label marginBottom" for="picklist-workbook">Workbook</label><br>
-          <input id="picklist-workbook" name="workbook" class="form-control-static file marginBottom"
+        <div class="mb-3">
+          <label class="form-label marginBottom" for="picklist-workbook">Workbook</label><br>
+          <input id="picklist-workbook" name="workbook" class="form-control-plaintext file marginBottom"
                 type="file" accept=".xlsx" required>
         </div><br>
 
@@ -120,8 +120,8 @@
     </div>
   </div>
 
-  <div class="panel panel-default">
-    <div class="panel-heading">
+  <div class="card">
+    <div class="card-header">
       Export products
     </div>
     <div class="pannel-body">
@@ -131,8 +131,8 @@
     </div>
   </div>
 
-  <div class="panel panel-default">
-    <div class="panel-heading">
+  <div class="card">
+    <div class="card-header">
       Import products
     </div>
     <div class="pannel-body">
@@ -143,9 +143,9 @@
             action="{% url 'product:import' %}">
         {% csrf_token %}
 
-        <div class="form-group">
-          <label class="control-label marginBottom" for="product-workbook">Workbook</label><br>
-          <input id="product-workbook" name="workbook" class="form-control-static marginBottom"
+        <div class="mb-3">
+          <label class="form-label marginBottom" for="product-workbook">Workbook</label><br>
+          <input id="product-workbook" name="workbook" class="form-control-plaintext marginBottom"
                 type="file" accept=".xlsx" required>
         </div><br>
 
@@ -161,22 +161,22 @@
     </div>
   </div>
 
-  <div class="panel panel-default">
-    <div class="panel-heading">
+  <div class="card">
+    <div class="card-header">
       Extract data statistics
     </div>
     <div class="pannel-body">
       <form method="post">
         {% csrf_token %}
-        <div class="form-group required">
-          <label class="control-label" for="id_start_date">Start date</label>
+        <div class="mb-3 required">
+          <label class="form-label" for="id_start_date">Start date</label>
           <input type="text" name="start_date" class="form-control datepicker"
                 autocomplete="off" placeholder="Start date" title="" required=""
                 id="id_start_date" value="{{ form.start_date.value|default_if_none:'' }}">
         </div>
 
-        <div class="form-group required">
-          <label class="control-label" for="id_end_date">End date</label>
+        <div class="mb-3 required">
+          <label class="form-label" for="id_end_date">End date</label>
           <input type="text" name="end_date" class="form-control datepicker"
                 autocomplete="off" placeholder="End date" title="" required="" id="id_end_date"
                 value="{{ form.end_date.value|default_if_none:'' }}">
@@ -215,7 +215,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'vendor/jquery-ui-1.12.1/jquery-ui.js' %}"></script>
+<script src="{% static 'vendor/jquery-ui-1.14.1/jquery-ui.js' %}"></script>
 <script nonce="{{request.csp_nonce}}">
   $(document).ready(function(){
     $('.datepicker').datepicker({

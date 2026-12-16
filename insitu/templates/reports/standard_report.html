@@ -1,5 +1,5 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% load static %}
 {% load utils %}
 
@@ -19,18 +19,18 @@
 
   <form action="" method="POST" class="width-50">
     {% csrf_token %}
-    <div class="form-group">
-      <label class="control-label" for="id_service">Service</label>
-      <select name="service" class="form-control" title="" id="id_service" multiple="multiple">
+    <div class="mb-3">
+      <label class="form-label" for="id_service">Service</label>
+      <select name="service" class="form-select" title="" id="id_service" multiple="multiple">
         {% for service in services %}
           <option value="{{ service.id }}" class="{{ service.id }}">{{ service.name }}</option>
         {% endfor %}
       </select>
     </div>
 
-    <div class="form-group">
-      <label class="control-label" for="id_component">Component</label>
-      <select name="component" class="form-control" title="" id="id_component" multiple="multiple">
+    <div class="mb-3">
+      <label class="form-label" for="id_component">Component</label>
+      <select name="component" class="form-select" title="" id="id_component" multiple="multiple">
         {% for component in components %}
           <option value="{{ component.id }}" class="{{ component.service.id }}">{{ component.name }}</option>
         {% endfor %}
@@ -39,7 +39,7 @@
     <input class="btn btn-primary" type="submit" name="action" value="Generate PDF" />
     <input class="btn btn-primary" type="submit" name="action" value="Generate Excel" />
     <a href="{% url 'about' %}"
-       class="btn btn-default">Cancel</a>
+       class="btn btn-outline-secondary">Cancel</a>
   </form>
 
 {% endblock %}

@@ -1,5 +1,5 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% load static %}
 
 {% block title %}
@@ -9,8 +9,6 @@
 {% block style %}
   <link rel="stylesheet" type="text/css"
         href="{% static 'css/select2.min.css' %}"/>
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/select2-bootstrap.min.css' %}"/>
 {% endblock %}
 
 {% block content %}
@@ -38,11 +36,11 @@
 
     {% bootstrap_field form.note %}
 
-    {% bootstrap_field form.level_of_compliance required_css_class='required' addon_after='<a target="_blank" href="/help#compliancelevel"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
+    {% bootstrap_field form.level_of_compliance required_css_class='required' addon_after='<a target="_blank" href="/help#compliancelevel"><span class="bi bi-question-circle-fill"></span></a>' %}
     <input type="hidden" name="data" value="{{ rel.data.pk }}"/>
     <input class="btn btn-primary" type="submit" value="Save"/>
     <a href="{{ url }}"
-       class="btn btn-default">Cancel</a>
+       class="btn btn-outline-secondary">Cancel</a>
   </form>
 {% endblock %}
 

@@ -15,7 +15,7 @@
           {% csrf_token %}
           <p>Do you want to log out?</p>
           <input class="btn btn-primary" type="submit" value="Logout"/>
-          <a href="{% url 'about' %}" class="btn btn-default">Cancel</a>
+          <a href="{% url 'about' %}" class="btn btn-outline-secondary">Cancel</a>
         </form>
       {% else %}
         <p>You are not logged in.</p>

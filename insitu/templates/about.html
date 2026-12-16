@@ -6,12 +6,12 @@
 
 {% block content %}
   <h1>About</h1>
-  <div class="panel panel-default">
-    <div class="panel-heading">
+  <div class="card">
+    <div class="card-header">
       <i class="fa fa-newspaper" aria-hidden="true"></i>
       COPERNICUS IN SITU INFORMATION SYSTEM (CIS<sup>2</sup>)
     </div>
-    <div class="pannel-body panel-body-current">
+    <div class="pannel-body card-body-current">
      <p>CIS<sup>2</sup> is an open database designed to record the requirements of the Copernicus services, ESA, and
       EUMETSAT for in situ data, how far they are met, the origin of each dataset, how each dataset is used,
       their importance, and the barriers to their seamless use, in order to provide a clear picture of what data
@@ -41,8 +41,8 @@
     </div>
   </div>
 
-  <div class="panel panel-default">
-    <div class="panel-heading">
+  <div class="card">
+    <div class="card-header">
       <i class="fa fa-newspaper" aria-hidden="true"></i>
       RELEASES
     </div>
@@ -60,8 +60,8 @@
   </div>
 
   {% if request.user.is_authenticated %}
-  <div class="panel panel-default">
-    <div class="panel-heading">
+  <div class="card">
+    <div class="card-header">
       <i class="fa fa-newspaper" aria-hidden="true"></i>
       Changelog
     </div>
@@ -79,8 +79,8 @@
   {% endif %}
 
 {% if request.user.is_authenticated %}
-  <div class="panel panel-default">
-    <div class="panel-heading">
+  <div class="card">
+    <div class="card-header">
       <i class="fa fa-newspaper" aria-hidden="true"></i>
       Statistics
     </div>
@@ -98,8 +98,8 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{% static 'js/jquery-3.2.1.min.js' %}"></script>
+  <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
   <script src="{% static 'js/jquery.dataTables.min.js' %}"></script>
-  <script src="{% static 'js/jquery.dataTables.bootstrap.min.js' %}"></script>
+  <script src="{% static 'js/dataTables.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/changelog.js' %}"></script>
 {% endblock %}

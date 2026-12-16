@@ -1,5 +1,5 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% load static %}
 
 {% block title %}
@@ -9,8 +9,6 @@
 {% block style %}
   <link rel="stylesheet" type="text/css"
         href="{% static 'css/select2.min.css' %}"/>
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/select2-bootstrap.min.css' %}"/>
 {% endblock %}
 
 {% block content %}
@@ -34,19 +32,19 @@
 
     {% bootstrap_field form.note %}
 
-    {% bootstrap_field form.level_of_definition required_css_class='required' addon_after='<a target="_blank" href="/help#definitionlevel"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
+    {% bootstrap_field form.level_of_definition required_css_class='required' addon_after='<a target="_blank" href="/help#definitionlevel"><span class="bi bi-question-circle-fill"></span></a>' %}
 
-    {% bootstrap_field form.relevance required_css_class='required' addon_after='<a target="_blank" href="/help#relevance"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
+    {% bootstrap_field form.relevance required_css_class='required' addon_after='<a target="_blank" href="/help#relevance"><span class="bi bi-question-circle-fill"></span></a>' %}
 
-    {% bootstrap_field form.criticality required_css_class='required' addon_after='<a target="_blank" href="/help#criticality"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
+    {% bootstrap_field form.criticality required_css_class='required' addon_after='<a target="_blank" href="/help#criticality"><span class="bi bi-question-circle-fill"></span></a>' %}
 
-    {% bootstrap_field form.barriers required_css_class='required' addon_after='<a target="_blank" href="/help#barrier"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
+    {% bootstrap_field form.barriers required_css_class='required' addon_after='<a target="_blank" href="/help#barrier"><span class="bi bi-question-circle-fill"></span></a>' %}
 
     <input type="hidden" name="product" value="{{ rel.product.pk }}" />
     <input type="hidden" name="requirement" value="{{ rel.requirement.pk }}" />
     <input class="btn btn-primary" type="submit" value="Save" />
     <a href="{{ url }}"
-       class="btn btn-default">Cancel</a>
+       class="btn btn-outline-secondary">Cancel</a>
   </form>
   {% bootstrap_form_errors form %}
 {% endblock %}

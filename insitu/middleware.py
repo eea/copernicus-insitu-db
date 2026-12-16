@@ -19,3 +19,25 @@ def sentry_middleware(get_response):
         return response
 
     return middleware
+
+
+# browser features the site never uses
+PERMISSIONS_POLICY = (
+    "camera=(), microphone=(), geolocation=(), payment=(), usb=(), "
+    "accelerometer=(), gyroscope=(), magnetometer=(), browsing-topics=()"
+)
+
+
+def security_headers_middleware(get_response):
+    """The pages are built per user (and per session): browsers and proxies
+    must not keep them, unless a view says otherwise. The static files are
+    served by nginx, not here."""
+
+    def middleware(request):
+        response = get_response(request)
+        if "Cache-Control" not in response:
+            response["Cache-Control"] = "no-store"
+        response.setdefault("Permissions-Policy", PERMISSIONS_POLICY)
+        return response
+
+    return middleware

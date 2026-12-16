@@ -4,12 +4,13 @@
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/jquery.dataTables.min.css' %}"/>
+        href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/buttons.dataTables.min.css' %}"/>
+        href="{% static 'css/buttons.bootstrap5.min.css' %}"/>
   <style nonce="{{request.csp_nonce}}">
     .container {
       width: auto !important;
+      max-width: none !important;
     }
 
     .filters select {
@@ -30,8 +31,8 @@
     <h1 class="col-sm-12">
       <span>Requirements</span>
       {% if not user|has_group:READ_ONLY_GROUP and user.is_authenticated %}
-        <span class="pull-right">
-          <a class="btn btn-primary pull-right"
+        <span class="float-end">
+          <a class="btn btn-primary float-end"
              href="{% url 'requirement:add' %}">New requirement</a>
         </span>
       {% endif %}
@@ -40,76 +41,76 @@
 
   <div class="row">
     <div class="col-lg-12">
-      <div class="panel panel-default">
-        <div class="panel-heading">Filters</div>
-        <div class="panel-body form-inline filters">
+      <div class="card">
+        <div class="card-header">Filters</div>
+        <div class="card-body filters filters-inline">
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="dissemination">Dissemination:</label>
-            <select id="dissemination" class="form-control">
+            <select id="dissemination" class="form-select">
               {% for dissemination in disseminations %}
                 <option value="{{ dissemination }}">{{ dissemination }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="quality_control_procedure">Quality Control Procedure:</label>
-            <select id="quality_control_procedure" class="form-control">
+            <select id="quality_control_procedure" class="form-select">
               {% for quality in quality_control_procedures %}
                 <option value="{{ quality }}">{{ quality }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="group">Group:</label>
-            <select id="group" class="form-control">
+            <select id="group" class="form-select">
               {% for group in groups %}
                 <option value="{{ group }}">{{ group }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="product">Product:</label>
-            <select id="product" class="form-control">
+            <select id="product" class="form-select">
               {% for product in products %}
                 <option value="{{ product }}">{{ product }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="status">Status:</label>
-            <select id="status" class="form-control">
+            <select id="status" class="form-select">
               {% for status in status_list %}
                 <option value="{{ status }}">{{ status }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="state">State:</label>
-            <select id="state" class="form-control">
+            <select id="state" class="form-select">
               {% for state in states %}
                 <option value="{{ state.name }}">{{ state.title }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="component">Component:</label>
-            <select id="component" class="form-control">
+            <select id="component" class="form-select">
               {% for component in components %}
                 <option value="{{ component }}">{{ component }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
-            <button type="button" class="btn btn-default btn-md" id="reset-btn">
-              <span class="glyphicon glyphicon-trash"></span>
+          <div class="filters-style">
+            <button type="button" class="btn btn-outline-secondary btn-md" id="reset-btn">
+              <span class="bi bi-trash"></span>
             </button>
           </div>
 
@@ -119,7 +120,7 @@
 
     <div class="col-lg-12">
       <table id="requirements"
-             class="width-100 table table-condensed table-bordered table-hover compact">
+             class="width-100 table table-sm table-bordered table-hover compact">
         <thead>
         <tr>
           <th>UID</th>
@@ -128,57 +129,57 @@
           <th>Quality Control Procedure</th>
           <th>Group</th>
           <th>Uncertainty
-            <span data-toggle="popover" title="Metrics Legend"
-                  class="glyphicon glyphicon-info-sign small"
-                  data-content="{% include 'popovers/metrics_legend.html' %}">
+            <span data-bs-toggle="popover" title="Metrics Legend"
+                  class="bi bi-info-circle-fill small"
+                  data-bs-content="{% include 'popovers/metrics_legend.html' %}">
 
             </span>
           </th>
           <th>Update Frequency
-            <span data-toggle="popover" title="Metrics Legend"
-                  class="glyphicon glyphicon-info-sign small"
-                  data-content="{% include 'popovers/metrics_legend.html' %}">
+            <span data-bs-toggle="popover" title="Metrics Legend"
+                  class="bi bi-info-circle-fill small"
+                  data-bs-content="{% include 'popovers/metrics_legend.html' %}">
 
             </span>
           </th>
           <th>Timeliness
-            <span data-toggle="popover" title="Metrics Legend"
-                  class="glyphicon glyphicon-info-sign small"
-                  data-content="{% include 'popovers/metrics_legend.html' %}">
+            <span data-bs-toggle="popover" title="Metrics Legend"
+                  class="bi bi-info-circle-fill small"
+                  data-bs-content="{% include 'popovers/metrics_legend.html' %}">
 
             </span>
           </th>
           <th>Scale
-            <span data-toggle="popover" title="Metrics Legend"
-                  class="glyphicon glyphicon-info-sign small"
-                  data-content="{% include 'popovers/metrics_legend.html' %}">
+            <span data-bs-toggle="popover" title="Metrics Legend"
+                  class="bi bi-info-circle-fill small"
+                  data-bs-content="{% include 'popovers/metrics_legend.html' %}">
 
             </span>
           </th>
           <th>Horizontal resolution
-            <span data-toggle="popover" title="Metrics Legend"
-                  class="glyphicon glyphicon-info-sign small"
-                  data-content="{% include 'popovers/metrics_legend.html' %}">
+            <span data-bs-toggle="popover" title="Metrics Legend"
+                  class="bi bi-info-circle-fill small"
+                  data-bs-content="{% include 'popovers/metrics_legend.html' %}">
 
             </span>
           </th>
           <th>Vertical resolution
-            <span data-toggle="popover" title="Metrics Legend"
-                  class="glyphicon glyphicon-info-sign small"
-                  data-content="{% include 'popovers/metrics_legend.html' %}">
+            <span data-bs-toggle="popover" title="Metrics Legend"
+                  class="bi bi-info-circle-fill small"
+                  data-bs-content="{% include 'popovers/metrics_legend.html' %}">
 
             </span>
           </th>
           <th>
             State
             <span>
-            <a target="_blank" href="/help#state"><span class="glyphicon glyphicon-question-sign"></span></a>
+            <a target="_blank" href="/help#state"><span class="bi bi-question-circle-fill"></span></a>
             </span>
           </th>
           <th>
             Status
             <span>
-            <a target="_blank" href="/help#status"><span class="glyphicon glyphicon-question-sign"></span></a>
+            <a target="_blank" href="/help#status"><span class="bi bi-question-circle-fill"></span></a>
           </th>
           <th>Essential variables</th>
         </tr>
@@ -190,11 +191,10 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{% static 'js/bootstrap.min.js' %}"></script>
   <script src="{% static 'js/jquery.dataTables.min.js' %}"></script>
-  <script src="{% static 'js/jquery.dataTables.bootstrap.min.js' %}"></script>
+  <script src="{% static 'js/dataTables.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/dataTables.buttons.min.js' %}"></script>
-  <script src="{% static 'js/buttons.flash.min.js' %}"></script>
+  <script src="{% static 'js/buttons.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/buttons.html5.min.js' %}"></script>
   <script src="{% static 'js/jszip.min.js' %}"></script>
   <script src="{% static 'js/pdfmake.min.js' %}"></script>

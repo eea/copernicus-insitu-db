@@ -1,5 +1,5 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 
 {% block title %}
   Delete {{ rel.data.name }} - {{ rel.requirement.name }} relation
@@ -26,7 +26,7 @@
         {% csrf_token %}
         <input class="btn btn-danger" type="submit" value="Delete"/>
         <a href="{{ url }}"
-             class="btn btn-default">Cancel</a>
+             class="btn btn-outline-secondary">Cancel</a>
       </form>
     </div>
   </div>

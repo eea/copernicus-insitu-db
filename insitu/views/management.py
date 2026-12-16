@@ -24,6 +24,8 @@ from insitu.models import Component, CopernicusService, EntrustedEntity
 
 class TransferOwnership(ProtectedTemplateView):
     permission_classes = (IsSuperuser,)
+    # a form of another page posts here: no page of its own
+    http_method_names = ["post"]
 
     def post(self, request):
         old_user = request.POST["old_user"]

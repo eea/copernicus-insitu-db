@@ -9,29 +9,29 @@
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/jquery.dataTables.min.css' %}"/>
+        href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/buttons.dataTables.min.css' %}"/>
+        href="{% static 'css/buttons.bootstrap5.min.css' %}"/>
 {% endblock %}
 
 {% block content %}
   {% has_user_perm provider user as user_perm %}
   <div class="row">
     <span class="margin-left-btn">
-      <a class="btn btn-default btn-sm" href="{% url 'provider:list' %}">Back to data provider list</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'provider:list' %}">Back to data provider list</a>
     </span>
     <h1 class="col-sm-12">
       <span>Data provider</span>
       {% if not user_groups|check_group:READ_ONLY_GROUP and user.is_authenticated %}
         {% if provider.state == 'draft' %}
           {% if user == provider.created_by or user.is_superuser or user in provider.created_by.team.teammates.all or user_perm or user|has_group:DATA_DATA_PROVIDER_EDITOR_GROUP %}
-            <span class="pull-right margin-left-btn">
-              <a class="btn btn-primary pull-right" href="{% url 'provider:delete_non_network' provider.pk %}">
+            <span class="float-end margin-left-btn">
+              <a class="btn btn-primary float-end" href="{% url 'provider:delete_non_network' provider.pk %}">
                 Delete data provider
               </a>
             </span>
-            <span class="pull-right">
-              <a class="btn btn-primary pull-right" href="{% url 'provider:edit_non_network' provider.pk %}">
+            <span class="float-end">
+              <a class="btn btn-primary float-end" href="{% url 'provider:edit_non_network' provider.pk %}">
                 Edit data provider
               </a>
             </span>
@@ -60,7 +60,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Edmo
-          <a target="_blank" href="/help#edmo"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#edmo"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">
           {% if provider.edmo %}
@@ -77,11 +77,11 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Countries
-          <a target="_blank" href="/help#countries"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#countries"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">
           {% for country in provider.countries.all %}
-            <span class="col-sm-12 no-padding-left">
+            <span class="d-block">
               <img src="{% static '/flags/' %}{{country.code}}.png" alt="">
               {{ country.name }}
             </span>
@@ -93,12 +93,12 @@
         <th class="col-md-4 col-sm-6">Networks</th>
         <td class="col-md-8 col-sm-6">
           {% for network in provider.networks.all %}
-            <span class="col-sm-12 no-padding-left">
+            <span class="d-block">
                 <a
                   href="{% url 'provider:detail' network.pk %}">{{ network.name }}</a>
               </span>
           {% empty %}
-            <span class="col-sm-12 no-padding-left">-</span>
+            <span class="d-block">-</span>
           {% endfor %}
         </td>
       </tr>
@@ -140,7 +140,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Provider type
-          <a target="_blank" href="/help#providertype"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#providertype"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">
           {{ provider.details.all.0.provider_type }}</td>
@@ -148,12 +148,12 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           State
-          <a target="_blank" href="/help#state"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#state"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">
           {{ provider.state.title }}
           {% if not user_groups|check_group:READ_ONLY_GROUP and user.is_authenticated %}
-            <div class="pull-right">
+            <div class="float-end">
               {% if provider.state == 'draft' %}
                 {% if provider.created_by == user or user in provider.created_by.team.teammates.all or user_perm or user|has_group:DATA_DATA_PROVIDER_EDITOR_GROUP %}
                   <a class="btn btn-primary" href="{% url 'provider:transition' pk=provider.pk source='draft' target='ready' transition='mark_as_ready' %}">
@@ -244,11 +244,10 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{% static 'js/bootstrap.min.js' %}"></script>
   <script src="{% static 'js/jquery.dataTables.min.js' %}"></script>
-  <script src="{% static 'js/jquery.dataTables.bootstrap.min.js' %}"></script>
+  <script src="{% static 'js/dataTables.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/dataTables.buttons.min.js' %}"></script>
-  <script src="{% static 'js/buttons.flash.min.js' %}"></script>
+  <script src="{% static 'js/buttons.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/buttons.html5.min.js' %}"></script>
   <script src="{% static 'js/jszip.min.js' %}"></script>
   <script src="{% static 'js/pdfmake.min.js' %}"></script>
