@@ -29,33 +29,7 @@
 <form action="" method="post">
   {% csrf_token %}
 
-  {% bootstrap_field form.name required_css_class='required' placeholder="Text (max 100 characters). Please avoid separating words with the character '_'; capital letters should be used; no abbreviations should be used." %}
-
-  {% bootstrap_field form.description placeholder="It must include the requirement's details at general and technical level." %}
-
-  {% bootstrap_field form.dissemination required_css_class='required' addon_after='<a target="_blank" href="/help#dissemination"><span class="bi bi-question-circle-fill"></span></a>' %}
-
-  {% bootstrap_field form.quality_control_procedure required_css_class='required' addon_after='<a target="_blank" href="/help#qualitycontrolprocedure"><span class="bi bi-question-circle-fill"></span></a>' %}
-
-  {% bootstrap_field form.group required_css_class='required' addon_after='<a target="_blank" href="/help#requirementgroup"><span class="bi bi-question-circle-fill"></span></a>' %}
-
-  {% bootstrap_field form.status  addon_after='<a target="_blank" href="/help#status"><span class="bi bi-question-circle-fill"></span></a>' %}
-
-  {% bootstrap_field form.owner %}
-
-  {% include 'bits/metric_field.html' with name='uncertainty' initial=form label='Uncertainty' %}
-
-  {% include 'bits/metric_field.html' with name='update_frequency' initial=form label='Update Frequency' %}
-
-  {% include 'bits/metric_field.html' with name='timeliness' initial=form label='Timeliness' %}
-
-  {% include 'bits/metric_field.html' with name='scale' initial=form label='Scale' %}
-
-  {% include 'bits/metric_field.html' with name='horizontal_resolution' initial=form label='Horizontal resolution' %}
-
-  {% include 'bits/metric_field.html' with name='vertical_resolution' initial=form label='Vertical resolution' %}
-
-  {% bootstrap_field form.essential_variables addon_after='<a target="_blank" href="/help#essentialvariable"><span class="bi bi-question-circle-fill"></span></a>' %}
+  {% include 'requirement/_fields.html' %}
 
   <input class="btn btn-primary" type="submit" value="Save" />
     <a href="{% url 'requirement:detail' requirement.pk %}"

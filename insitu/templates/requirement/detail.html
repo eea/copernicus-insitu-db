@@ -4,10 +4,7 @@
 {% load utils %}
 
 {% block style %}
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/buttons.bootstrap5.min.css' %}"/>
+  {% include 'bits/datatables_css.html' %}
 {% endblock %}
 
 {% block title %}
@@ -421,14 +418,7 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{% static 'js/jquery.dataTables.min.js' %}"></script>
-  <script src="{% static 'js/dataTables.bootstrap5.min.js' %}"></script>
-  <script src="{% static 'js/dataTables.buttons.min.js' %}"></script>
-  <script src="{% static 'js/buttons.bootstrap5.min.js' %}"></script>
-  <script src="{% static 'js/buttons.html5.min.js' %}"></script>
-  <script src="{% static 'js/jszip.min.js' %}"></script>
-  <script src="{% static 'js/pdfmake.min.js' %}"></script>
-  <script src="{% static 'js/vfs_fonts.js' %}"></script>
+  {% include 'bits/datatables_js.html' %}
   <script nonce="{{request.csp_nonce}}">
     $(function () {
       $('[data-bs-toggle="popover"]').popover({
@@ -486,7 +476,7 @@
       });
       var bodyFunction = function (data, _row, column, _node){
         if (column === 4 || column == 5 ){
-          if(data.indexOf('bi-check-circle') != -1){
+          if(data.includes('bi-check-circle')){
             return 'Yes'
           }
           else{

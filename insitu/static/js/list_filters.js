@@ -91,6 +91,70 @@ var ListFilters = (function () {
     $(this.selector()).val('All');
   };
 
+  // The DataTables options shared by the lists: the records come from the
+  // server with the selected filters, the state (page, search, filters) is
+  // saved. `options` are the list's own (columns, buttons...).
+  Filters.prototype.tableOptions = function (options) {
+    const filters = this;
+    return $.extend({
+      "processing": true,
+      "serverSide": true,
+      "dom": "<'row'<'col-sm-12'B>>" +
+        "<'row'<'col-sm-6'i><'col-sm-6'f><'col-sm-4 display-margin'l><'col-sm-8'p>>" +
+        "<'row'<'col-sm-12'tr>>" +
+        "<'row'<'col-sm-12'p>>",
+      "lengthMenu": [
+        [10, 25, 50, -1],
+        ['10 rows', '25 rows', '50 rows', 'Show all']
+      ],
+      "language": {
+        "infoFiltered": "<span class='green-text'>(filtered from _MAX_ total records)<span>",
+      },
+      "ajax": {
+        "url": $('#ajax-url').data('ajax-url'),
+        "data": function (d) {
+          filters.addTo(d);
+        },
+        "dataSrc": function (json) {
+          filters.updateOptions(json.filters);
+          return json.data;
+        }
+      },
+      "stateSave": true,
+      "stateSaveParams": function (_settings, data) {
+        filters.save(data);
+      },
+      "stateLoadParams": function (_settings, data) {
+        filters.load(data);
+      },
+      "drawCallback": function (_settings) {
+        let info = $(this).closest('.dataTables_wrapper').find('.dataTables_info');
+        info.toggle(this.api().page.info().recordsDisplay > 9);
+      },
+    }, options);
+  };
+
+  // Creates the list's table: searched on Enter, reloaded when a filter
+  // changes; the reset button clears the filters, the search and the saved
+  // state.
+  Filters.prototype.createTable = function (selector, options) {
+    const filters = this;
+    const $table = $(selector).dataTable(this.tableOptions(options)).fnFilterOnReturn();
+
+    $(this.selector()).on('change', function (_event) {
+      $table.DataTable().ajax.reload();
+    });
+
+    $('#reset-btn').on('click', function () {
+      filters.reset();
+      let table = $table.DataTable();
+      table.state.clear();
+      table.ajax.reload();
+      table.search('').draw();
+    });
+    return $table;
+  };
+
   return {
     create: function (keys) {
       return new Filters(keys);

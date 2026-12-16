@@ -3,27 +3,28 @@ $(document).ready(function () {
 
   const filters = ListFilters.create(['is_network', 'provider_type', 'state', 'component', 'country']);
 
-  var $table = $('#providers').dataTable({
-    "processing": true,
-    "serverSide": true,
-    "ajax": {
-      "url": $('#ajax-url').data('ajax-url'),
-      "data": function (d) {
-        filters.addTo(d);
-      },
-      "dataSrc": function (json) {
-        filters.updateOptions(json.filters);
-        return json.data;
+  // the cells of the PDF and Excel exports: text instead of the HTML of the
+  // page (Buttons 2: the arguments are data, row, column, node)
+  function exportBody(data, _row, column, _node) {
+    var table = $('#providers').DataTable();
+    var columnName = table.column(column).header().textContent.trim();
+    if (columnName === "Is network?") {
+      return data.includes('bi-check-circle') ? 'Yes' : 'No';
+    }
+    if (columnName === "Name") {
+      var index = 0;
+      if ($.parseHTML(data).length > 1) {
+        index = 1;
       }
-    },
-    "dom": "<'row'<'col-sm-12'B>>" +
-      "<'row'<'col-sm-6'i><'col-sm-6'f><'col-sm-4 display-margin'l><'col-sm-8'p>>" +
-      "<'row'<'col-sm-12'tr>>" +
-      "<'row'<'col-sm-12'p>>",
-    "lengthMenu": [
-      [10, 25, 50, -1],
-      ['10 rows', '25 rows', '50 rows', 'Show all']
-    ],
+      return $.parseHTML(data)[index].textContent;
+    }
+    if (columnName === "Phone" || columnName === "Email") {
+      return $.parseHTML(data)[0].textContent;
+    }
+    return data;
+  }
+
+  filters.createTable('#providers', {
     "buttons": [{
       extend: 'pdf',
       text: 'Save as PDF',
@@ -32,29 +33,7 @@ $(document).ready(function () {
       orientation: 'landscape',
       exportOptions: {
         format: {
-          body: function (data, _row, column, _node) {
-            var table = $('#providers').DataTable();
-            var columnName = table.column(column).header().textContent.trim();
-            if (columnName === "Is network?") {
-              if (data.indexOf('bi-check-circle') != -1) {
-                return 'Yes';
-              }
-              else {
-                return 'No';
-              }
-            }
-            if (columnName === "Name") {
-              var index = 0;
-              if ($.parseHTML(data).length > 1) {
-                index = 1
-              }
-              return $.parseHTML(data)[index].textContent;
-            }
-            if (columnName === "Phone" || columnName === "Email") {
-              return $.parseHTML(data)[0].textContent;
-            }
-            return data;
-          }
+          body: exportBody
         }
       },
     },
@@ -65,75 +44,22 @@ $(document).ready(function () {
       text: 'Save as Excel',
       exportOptions: {
         format: {
-          body: function (data, _row, column, _node) {
-            var table = $('#providers').DataTable();
-            var columnName = table.column(column).header().textContent.trim();
-            if (columnName === "Is network?") {
-              if (data.indexOf('bi-check-circle') != -1) {
-                return 'Yes';
-              }
-              else {
-                return 'No';
-              }
-            }
-            if (columnName === "Name") {
-              var index = 0;
-              if ($.parseHTML(data).length > 1) {
-                index = 1
-              }
-              return $.parseHTML(data)[index].textContent;
-            }
-            if (columnName === "Phone" || columnName === "Email") {
-              return $.parseHTML(data)[0].textContent;
-            }
-            return data;
-          }
+          body: exportBody
         }
       }
     },
-  ],
-  "language": {
-    "infoFiltered": "<span class='green-text'>(filtered from _MAX_ total records)<span>",
-  },
-  "stateSave": true,
-  "stateSaveParams": function (_settings, data) {
-    filters.save(data);
-  },
-  "stateLoadParams": function (_settings, data) {
-    filters.load(data);
-  },
-  "drawCallback": function (_settings) {
-    let info = $(this).closest('.dataTables_wrapper').find('.dataTables_info');
-    info.toggle(this.api().page.info().recordsDisplay > 9);
-  },
-  "columnDefs": [
-    {
-      "render": function (data, _type, _row) {
-        if (data) {
-          return "<span class='bi bi-check-circle " +
-            "text-success'></span>";
-        }
-        else {
-          return "<span class='bi bi-x-circle " +
-            "text-danger'></span>";
-        }
-      },
-      "targets": [columnIndex],
-      "bSortable": false
-    }
-  ]
-  }).fnFilterOnReturn();
-
-  $(filters.selector()).on('change', function (_event) {
-    let table = $table.DataTable();
-    table.ajax.reload();
-  });
-
-  $('#reset-btn').on('click', function () {
-    filters.reset();
-    let table = $table.DataTable();
-    table.state.clear();
-    table.ajax.reload();
-    table.search('').draw();
+    ],
+    "columnDefs": [
+      {
+        "render": function (data, _type, _row) {
+          if (data) {
+            return "<span class='bi bi-check-circle text-success'></span>";
+          }
+          return "<span class='bi bi-x-circle text-danger'></span>";
+        },
+        "targets": [columnIndex],
+        "bSortable": false
+      }
+    ],
   });
 });
