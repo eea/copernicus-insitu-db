@@ -3,6 +3,15 @@ Changelog
 
 * In case of major changes, an email should be sent to all users with the modifications.
 
+4.3.1 (2026-12-16)
+------------------
+* SonarQube: the DataTables files, the list page style and the requirement
+  form fields are shared templates; the list tables share their setup
+  (list_filters.js); one export function for the data providers list;
+  includes() instead of indexOf(); const / let and arrow functions in the
+  list scripts; no aria-hidden on the report SQL field
+  [dianaboiangiu]
+
 4.3.0 (2026-12-16)
 ------------------
 * Bootstrap 5.3 instead of Bootstrap 3 (no longer supported): templates,
