@@ -3,6 +3,31 @@ Changelog
 
 * In case of major changes, an email should be sent to all users with the modifications.
 
+4.3.0 (2026-12-16)
+------------------
+* Bootstrap 5.3 instead of Bootstrap 3 (no longer supported): templates,
+  navigation bar, forms (django-bootstrap5), Bootstrap Icons, DataTables 1.13
+  with Buttons 2.4, bootstrap-datepicker 1.10; the CIS2 colours are set in
+  css/cis2-theme.css
+* Remove the unused Underscore.js 1.8.3 file
+* Fix the name of the Excel file of a requirement's data (it was named and
+  titled as the products one)
+* The transfer ownership and change name addresses answer 405 instead of 500
+  to a GET
+* SonarQube: split the requirements / data / providers table of the
+  standard report into smaller functions (same output); label the hidden
+  SQL field of the report page
+* Web scan (Tenable WAS) fixes: jQuery 3.7.1 everywhere (the report pages
+  used 2.1.4), jQuery UI 1.14.1, Bootstrap 3.4.1 (with the CIS2 colours),
+  pdfmake 0.2 (the old one bundled lodash 3.1.0); remove the Flash export
+  button script
+* The list data endpoints answer 400 instead of 500 to invalid paging values
+* Pages are sent with "Cache-Control: no-store" and a Permissions-Policy
+  header
+* The CSRF cookie is HttpOnly (the scripts read the token from the page);
+  Matomo cookies are Secure
+  [dianaboiangiu]
+
 4.2.3 (2026-12-15)
 ------------------
 * Send the CIS2 password reset email (plain text) instead of Django's default
