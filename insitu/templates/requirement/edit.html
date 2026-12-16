@@ -1,12 +1,10 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% load static %}
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
         href="{% static 'css/select2.min.css' %}"/>
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/select2-bootstrap.min.css' %}"/>
 {% endblock %}
 
 {% block title %}
@@ -35,13 +33,13 @@
 
   {% bootstrap_field form.description placeholder="It must include the requirement's details at general and technical level." %}
 
-  {% bootstrap_field form.dissemination required_css_class='required' addon_after='<a target="_blank" href="/help#dissemination"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
+  {% bootstrap_field form.dissemination required_css_class='required' addon_after='<a target="_blank" href="/help#dissemination"><span class="bi bi-question-circle-fill"></span></a>' %}
 
-  {% bootstrap_field form.quality_control_procedure required_css_class='required' addon_after='<a target="_blank" href="/help#qualitycontrolprocedure"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
+  {% bootstrap_field form.quality_control_procedure required_css_class='required' addon_after='<a target="_blank" href="/help#qualitycontrolprocedure"><span class="bi bi-question-circle-fill"></span></a>' %}
 
-  {% bootstrap_field form.group required_css_class='required' addon_after='<a target="_blank" href="/help#requirementgroup"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
+  {% bootstrap_field form.group required_css_class='required' addon_after='<a target="_blank" href="/help#requirementgroup"><span class="bi bi-question-circle-fill"></span></a>' %}
 
-  {% bootstrap_field form.status  addon_after='<a target="_blank" href="/help#status"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
+  {% bootstrap_field form.status  addon_after='<a target="_blank" href="/help#status"><span class="bi bi-question-circle-fill"></span></a>' %}
 
   {% bootstrap_field form.owner %}
 
@@ -57,11 +55,11 @@
 
   {% include 'bits/metric_field.html' with name='vertical_resolution' initial=form label='Vertical resolution' %}
 
-  {% bootstrap_field form.essential_variables addon_after='<a target="_blank" href="/help#essentialvariable"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
+  {% bootstrap_field form.essential_variables addon_after='<a target="_blank" href="/help#essentialvariable"><span class="bi bi-question-circle-fill"></span></a>' %}
 
   <input class="btn btn-primary" type="submit" value="Save" />
     <a href="{% url 'requirement:detail' requirement.pk %}"
-       class="btn btn-default">Cancel</a>
+       class="btn btn-outline-secondary">Cancel</a>
 </form>
 {% bootstrap_form_errors form %}
 

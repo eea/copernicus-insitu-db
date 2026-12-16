@@ -82,7 +82,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django_filters",
-    "bootstrap3",
+    "django_bootstrap5",
     "django_fsm",
     "hijack",
     "hijack.contrib.admin",
@@ -395,6 +395,10 @@ CACHES = {
 LOGIN_FAILURES_LIMIT = env.int("LOGIN_FAILURES_LIMIT", default=10)
 PASSWORD_RESET_REQUESTS_LIMIT = env.int("PASSWORD_RESET_REQUESTS_LIMIT", default=3)
 RATELIMIT_WINDOW = env.int("RATELIMIT_WINDOW", default=15 * 60)
+
+BOOTSTRAP5 = {
+    "field_renderers": {"default": "insitu.bootstrap.CIS2FieldRenderer"},
+}
 
 # Content Security Policy (django-csp 4)
 # Scripts: only our own files (the libraries are in static/vendor), Matomo, or

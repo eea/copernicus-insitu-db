@@ -5,9 +5,9 @@
 {% block style %}
 
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/jquery.dataTables.min.css' %}"/>
+        href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/buttons.dataTables.min.css' %}"/>
+        href="{% static 'css/buttons.bootstrap5.min.css' %}"/>
   <style nonce="{{request.csp_nonce}}">
     .inputWidth {
       max-width: 40%;
@@ -34,26 +34,26 @@
     <h3>Your user has administrative rights.</h3>
   {% endif %}
 
-  <div class="panel panel-default">
-    <div class="panel-heading">
+  <div class="card">
+    <div class="card-header">
       Update personal information
     </div>
     <div class="pannel-body">
       <form method="POST" action="{% url 'change_name_email' %}">
         {% csrf_token %}
-        <div class="panel-body filters">
+        <div class="card-body filters">
           <label for="first_name">First name:</label>
-          <input type="text" id="first_name" name="first_name" class="form-control input-sm inputWidth" value="{{ user.first_name }}">
+          <input type="text" id="first_name" name="first_name" class="form-control form-control-sm inputWidth" value="{{ user.first_name }}">
         </div>
 
-        <div class="panel-body filters">
+        <div class="card-body filters">
           <label for="last_name">Last name:</label>
-          <input type="text" id="last_name" name="last_name" class="form-control input-sm inputWidth" value="{{ user.last_name }}">
+          <input type="text" id="last_name" name="last_name" class="form-control form-control-sm inputWidth" value="{{ user.last_name }}">
         </div>
 
-        <div class="panel-body filters">
+        <div class="card-body filters">
           <label for="email">Email:</label>
-          <input type="email" id="email" name="email" class="form-control input-sm inputWidth" value="{{ user.email }}">
+          <input type="email" id="email" name="email" class="form-control form-control-sm inputWidth" value="{{ user.email }}">
         </div>
         <button class="btn btn-primary" type="submit">
           Change data
@@ -62,31 +62,31 @@
     </div>
   </div>
 
-  <div class="panel panel-default">
-    <div class="panel-heading">
+  <div class="card">
+    <div class="card-header">
       Export logging information
     </div>
     <div class="pannel-body">
       <form method="GET" action="{% url 'export_logs' %}">
-        <div class="panel-body filters">
-          <div class="form-group filters-style">
+        <div class="card-body filters">
+          <div class="filters-style">
             <label for="start_date">From:</label>
             <input type="date" id="start_date" name="start_date" class="form-control datepicker inputWidth">
           </div>
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="end_date">To:</label>
             <input type="date" id="end_date" name="end_date" class="form-control datepicker inputWidth">
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="users">User:</label>
-            <select id="users" name="requested_user" class="form-control inputWidth">
+            <select id="users" name="requested_user" class="form-select inputWidth">
               {% for user in users_list %}
               <option value="{{ user.username }}"> {{ user }}</option>
               {% endfor %}
             </select>
           </div>
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <button class="btn btn-primary" type="submit">
               Export as Excel
             </button>
@@ -112,7 +112,7 @@
     <div class="row" >
       <div class="col-lg-12">
         <table id="user_requirements"
-               class="width-100 table table-condensed table-bordered table-hover">
+               class="width-100 table table-sm table-bordered table-hover">
           <thead>
           <tr>
             <th>Name</th>
@@ -140,7 +140,7 @@
     <div class="row" >
       <div class="col-lg-12">
         <table id="user_product_requirements"
-               class="width-100 table table-condensed table-bordered table-hover">
+               class="width-100 table table-sm table-bordered table-hover">
           <thead>
           <tr>
             <th>Product</th>
@@ -171,7 +171,7 @@
     <div class="row" >
       <div class="col-lg-12">
         <table id="user_data_requirements"
-               class="width-100 table table-condensed table-bordered table-hover">
+               class="width-100 table table-sm table-bordered table-hover">
           <thead>
           <tr>
             <th>Data</th>
@@ -201,7 +201,7 @@
     <div class="row" >
       <div class="col-lg-12">
         <table id="user_data"
-               class="width-100 table table-condensed table-bordered table-hover">
+               class="width-100 table table-sm table-bordered table-hover">
           <thead>
           <tr>
             <th>Name</th>
@@ -229,7 +229,7 @@
     <div class="row" >
       <div class="col-lg-12">
         <table id="user_provider_relationships"
-               class="width-100 table table-condensed table-bordered table-hover">
+               class="width-100 table table-sm table-bordered table-hover">
           <thead>
           <tr>
             <th>Data</th>
@@ -259,7 +259,7 @@
     <div class="row" >
       <div class="col-lg-12">
         <table id="user_providers"
-               class="width-100 table table-condensed table-bordered table-hover">
+               class="width-100 table table-sm table-bordered table-hover">
           <thead>
           <tr>
             <th>Name</th>
@@ -290,6 +290,6 @@
 {% block scripts %}
   <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
   <script src="{% static 'js/jquery.dataTables.min.js' %}"></script>
-  <script src="{% static 'js/jquery.dataTables.bootstrap.min.js' %}"></script>
+  <script src="{% static 'js/dataTables.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/user_records.js' %}"></script>
 {% endblock %}

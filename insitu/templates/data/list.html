@@ -4,12 +4,13 @@
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/jquery.dataTables.min.css' %}"/>
+        href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/buttons.dataTables.min.css' %}"/>
+        href="{% static 'css/buttons.bootstrap5.min.css' %}"/>
   <style nonce="{{request.csp_nonce}}">
     .container {
       width: auto !important;
+      max-width: none !important;
     }
 
     .filters select {
@@ -29,8 +30,8 @@
     <h1 class="col-sm-12">
       <span>Data</span>
       {% if not user|has_group:READ_ONLY_GROUP and user.is_authenticated %}
-        <span class="pull-right">
-          <a class="btn btn-primary pull-right"
+        <span class="float-end">
+          <a class="btn btn-primary float-end"
              href="{% url 'data:add' %}">New data</a>
         </span>
       {% endif %}
@@ -38,130 +39,130 @@
   </div>
   <div class="row">
     <div class="col-lg-12">
-      <div class="panel panel-default">
-        <div class="panel-heading">Filters</div>
-        <div class="panel-body filters form-inline">
+      <div class="card">
+        <div class="card-header">Filters</div>
+        <div class="card-body filters filters-inline">
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="update_frequency">Update Frequency:</label>
-            <select id="update_frequency" class="form-control">
+            <select id="update_frequency" class="form-select">
               {% for update_frequency in update_frequencies %}
                 <option value="{{ update_frequency }}">{{ update_frequency }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="area">Area:</label>
-            <select id="area" class="form-control">
+            <select id="area" class="form-select">
               {% for area in areas %}
                 <option value="{{ area }}">{{ area }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="timeliness">Timeliness:</label>
-            <select id="timeliness" class="form-control">
+            <select id="timeliness" class="form-select">
               {% for timeliness in timelinesses %}
                 <option value="{{ timeliness }}">{{ timeliness }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="data_policy">Data Policy:</label>
-            <select id="data_policy" class="form-control">
+            <select id="data_policy" class="form-select">
               {% for data_policy in data_policies %}
                 <option value="{{ data_policy }}">{{ data_policy }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="data_type">Data type:</label>
-            <select id="data_type" class="form-control">
+            <select id="data_type" class="form-select">
               {% for data_type in data_types %}
                 <option value="{{ data_type }}">{{ data_type }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="copernicus_service_product">Copernicus service product:</label>
-            <select id="copernicus_service_product" class="form-control">
+            <select id="copernicus_service_product" class="form-select">
               <option value="All">All</option>
               <option value="true">Yes</option>
               <option value="false">No</option>
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="data_format">Data format:</label>
-            <select id="data_format" class="form-control">
+            <select id="data_format" class="form-select">
               {% for data_format in data_formats %}
                 <option value="{{ data_format }}">{{ data_format }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="quality_control_procedure">Quality Control Procedure:</label>
-            <select id="quality_control_procedure" class="form-control">
+            <select id="quality_control_procedure" class="form-select">
               {% for quality in quality_control_procedures %}
                 <option value="{{ quality }}">{{ quality }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="dissemination">Dissemination:</label>
-            <select id="dissemination" class="form-control">
+            <select id="dissemination" class="form-select">
               {% for dissemination in disseminations %}
                 <option value="{{ dissemination }}">{{ dissemination }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="requirement">Requirement:</label>
-            <select id="requirement" class="form-control">
+            <select id="requirement" class="form-select">
               {% for requirement in requirements %}
                 <option value="{{ requirement }}">{{ requirement }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="status">Status:</label>
-            <select id="status" class="form-control">
+            <select id="status" class="form-select">
               {% for status in status_list %}
                 <option value="{{ status }}">{{ status }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="state">State:</label>
-            <select id="state" class="form-control">
+            <select id="state" class="form-select">
               {% for state in states %}
                 <option value="{{ state.name }}">{{ state.title }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
+          <div class="filters-style">
             <label for="component">Component:</label>
-            <select id="component" class="form-control">
+            <select id="component" class="form-select">
               {% for component in components %}
                 <option value="{{ component }}">{{ component }}</option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="form-group filters-style">
-            <button type="button" class="btn btn-default"
-                    id="reset-btn"><span class="glyphicon glyphicon-trash"></span>
+          <div class="filters-style">
+            <button type="button" class="btn btn-outline-secondary"
+                    id="reset-btn"><span class="bi bi-trash"></span>
             </button>
           </div>
 
@@ -170,7 +171,7 @@
     </div>
     <div class="col-lg-12">
       <table id="data"
-             class="width-100 table table-condensed table-bordered table-hover">
+             class="width-100 table table-sm table-bordered table-hover">
         <thead>
         <tr>
           <th>UID</th>
@@ -185,11 +186,11 @@
           <th>Dissemination</th>
           <th>
             State
-            <a target="_blank" href="/help#state"><span class="glyphicon glyphicon-question-sign"></span></a>
+            <a target="_blank" href="/help#state"><span class="bi bi-question-circle-fill"></span></a>
           </th>
           <th>
             Status
-            <a target="_blank" href="/help#status"><span class="glyphicon glyphicon-question-sign"></span></a>
+            <a target="_blank" href="/help#status"><span class="bi bi-question-circle-fill"></span></a>
           </th>
         </tr>
         </thead>
@@ -200,8 +201,9 @@
 
 {% block scripts %}
   <script src="{% static 'js/jquery.dataTables.min.js' %}"></script>
-  <script src="{% static 'js/jquery.dataTables.bootstrap.min.js' %}"></script>
+  <script src="{% static 'js/dataTables.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/dataTables.buttons.min.js' %}"></script>
+  <script src="{% static 'js/buttons.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/buttons.html5.min.js' %}"></script>
   <script src="{% static 'js/jszip.min.js' %}"></script>
   <script src="{% static 'js/pdfmake.min.js' %}"></script>

@@ -1,12 +1,10 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% load static %}
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
         href="{% static 'css/select2.min.css' %}"/>
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/select2-bootstrap.min.css' %}"/>
 {% endblock %}
 
 {% block title %}
@@ -31,11 +29,11 @@
 
     {% bootstrap_field form.provider required_css_class='required' %}
 
-    {% bootstrap_field form.role addon_after='<a target="_blank" href="/help#data_provider_roles"><span class="glyphicon glyphicon-question-sign"></span></a>' required_css_class='required' %}
+    {% bootstrap_field form.role addon_after='<a target="_blank" href="/help#data_provider_roles"><span class="bi bi-question-circle-fill"></span></a>' required_css_class='required' %}
 
     <input class="btn btn-primary" type="submit" value="Save" />
     <a href="{{ url }}"
-       class="btn btn-default">Cancel</a>
+       class="btn btn-outline-secondary">Cancel</a>
   </form>
   {% bootstrap_form_errors form %}
 

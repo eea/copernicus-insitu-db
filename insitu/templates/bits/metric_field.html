@@ -1,14 +1,14 @@
 {% load utils %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% if initial %}
   {% get_metric_value initial name 'threshold' as threshold %}
   {% get_metric_value initial name 'breakthrough' as breakthrough %}
   {% get_metric_value initial name 'goal' as goal %}
 {% endif %}
 
-<label class="control-label" for="id_{{ name }}__threshold">{{ label }}</label>
-<div class="form-group container {% if form.non_field_errors %}has-error{% endif %}">
-  <div class=" ">
+<label class="form-label" for="id_{{ name }}__threshold">{{ label }}</label>
+<div class="mb-3 container {% if form.non_field_errors %}has-error{% endif %}">
+  <div class="row">
     <div class="col-md-3">
       <input type="text" name="{{ name }}__threshold"
              maxlength="100" class=" form-control"

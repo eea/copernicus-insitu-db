@@ -1,5 +1,5 @@
 Django==6.1.4
-django-bootstrap3==26.3
+django-bootstrap5==26.4
 django-csp==4.0
 django-datatables-view==1.20.0
 django-environ==0.14.0

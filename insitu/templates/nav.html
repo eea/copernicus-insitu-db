@@ -2,107 +2,107 @@
 {% load utils %}
 {% load static %}
 
-<nav class="navbar navbar-default navbar-dark extra-nav-style" role="navigation">
-  <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="navbar-collapse" aria-expanded="false">
-    <span class="sr-only">Toggle navigation</span>
-    <span class="icon-bar"></span>
-    <span class="icon-bar"></span>
-    <span class="icon-bar"></span>
-  </button>
+<nav class="navbar navbar-expand-lg navbar-dark extra-nav-style" aria-label="Main menu">
   <div id="main-menu">
-    <div class="navbar-wrapper" >
-      <a class="extra-navbar-brand navbar-brand extra-navbar-brand" href="{% url 'about' %}">Copernicus In Situ Component Information System (CIS<sup>2</sup>)</a>
+    <div class="navbar-wrapper">
+      <div class="d-flex align-items-center">
+        <a class="navbar-brand extra-navbar-brand" href="{% url 'about' %}">Copernicus In Situ Component Information System (CIS<sup>2</sup>)</a>
+        <button type="button" class="navbar-toggler ms-auto" data-bs-toggle="collapse" data-bs-target="#navbar-collapse"
+                aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
       <div class="navbar-collapse collapse" id="navbar-collapse">
-        <ul class="extra-navbar-brand nav navbar-nav">
+        <ul class="navbar-nav me-auto">
 
           {% url 'about' as about %}
-          <li class="{% active about %}">
-            <a href="{{ about }}">About</a>
+          <li class="nav-item">
+            <a class="nav-link{% active about %}" href="{{ about }}">About</a>
           </li>
 
           {% url 'product:list' as products_list %}
-          <li class="{% active products_list %}">
-            <a href="{{ products_list }}">Products</a>
+          <li class="nav-item">
+            <a class="nav-link{% active products_list %}" href="{{ products_list }}">Products</a>
           </li>
 
           {% url 'requirement:list' as requirements_list %}
-          <li class="{% active requirements_list %}">
-            <a href="{{ requirements_list }}">Requirements</a>
+          <li class="nav-item">
+            <a class="nav-link{% active requirements_list %}" href="{{ requirements_list }}">Requirements</a>
           </li>
 
           {% url 'data:list' as data_list %}
-          <li class="{% active data_list %}">
-            <a href="{{ data_list }}">Data</a>
+          <li class="nav-item">
+            <a class="nav-link{% active data_list %}" href="{{ data_list }}">Data</a>
           </li>
 
           {% url 'provider:list' as provider_list %}
-          <li class="{% active provider_list %}">
-            <a href="{{ provider_list }}">Data providers</a>
+          <li class="nav-item">
+            <a class="nav-link{% active provider_list %}" href="{{ provider_list }}">Data providers</a>
           </li>
 
           {% if not user|has_group:READ_ONLY_GROUP and user.is_authenticated %}
             {% url 'auth:edit_teammates' as edit_teammates %}
-            <li class="{% active edit_teammates %}">
-              <a href="{{ edit_teammates }}">Edit teammates</a>
+            <li class="nav-item">
+              <a class="nav-link{% active edit_teammates %}" href="{{ edit_teammates }}">Edit teammates</a>
             </li>
           {% endif %}
 
           {% if user.is_superuser %}
             {% url 'manage' as manage %}
-            <li class="{% active manage %}">
-              <a href="{{ manage }}">Management</a>
+            <li class="nav-item">
+              <a class="nav-link{% active manage %}" href="{{ manage }}">Management</a>
             </li>
           {% endif %}
 
           {% url 'reports:list' as reports %}
-          <li class="{% active reports %}">
-            <a href="{{ reports }}">Reports</a>
+          <li class="nav-item">
+            <a class="nav-link{% active reports %}" href="{{ reports }}">Reports</a>
           </li>
 
         </ul>
-        <ul class=" extra-navbar-brand pull-right nav navbar-nav extra-navbar-brand">
+        <ul class="navbar-nav">
           {% if user.is_authenticated %}
-            <li>
-              <a href="{% url 'user_records' %}">Hello, {{ user.username }}</a>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'user_records' %}">Hello, {{ user.username }}</a>
             </li>
           {% endif %}
 
           {% url 'help' as help %}
-          <li class="{% active help %}">
-            <a href="{{ help }}">
-              <span class="glyphicon glyphicon-question-sign"></span> Help
+          <li class="nav-item">
+            <a class="nav-link{% active help %}" href="{{ help }}">
+              <span class="bi bi-question-circle-fill"></span> Help
             </a>
           </li>
 
           {% if user.is_authenticated %}
             {% url 'auth:change_password' as change_password %}
-            <li class="{% active change_password %}">
-              <a href="{{ change_password }}">
+            <li class="nav-item">
+              <a class="nav-link{% active change_password %}" href="{{ change_password }}">
                 Change password
               </a>
             </li>
             {% if user.is_superuser or user|has_group:PICKLISTS_EDITOR_GROUP %}
               {% url 'admin:index' as admin %}
-              <li class="{% active admin %}">
-                <a href="{{ admin }}">Administration</a>
+              <li class="nav-item">
+                <a class="nav-link{% active admin %}" href="{{ admin }}">Administration</a>
               </li>
             {% endif %}
             {% url 'auth:logout' as logout %}
-            <li class="{% active logout %}">
+            <li class="nav-item">
               {# POST: a link or an image on another site cannot log users out #}
               <form method="POST" action="{{ logout }}" class="navbar-logout-form">
                 {% csrf_token %}
-                <button type="submit" class="navbar-logout">Logout</button>
+                <button type="submit" class="nav-link navbar-logout">Logout</button>
               </form>
             </li>
           {% else %}
-            <li ckass="{% active password_reset %}">
-              <a href="{% url 'password_reset' %}"><small>Forgot your password?</small></a>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'password_reset' %}"><small>Forgot your password?</small></a>
             </li>
 
             {% url 'auth:login' as login %}
-            <li class="{% active login %}">
-              <a href="{{ login }}">Login</a>
+            <li class="nav-item">
+              <a class="nav-link{% active login %}" href="{{ login }}">Login</a>
             </li>
           {% endif %}
         </ul>

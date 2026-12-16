@@ -1,0 +1,247 @@
+/* CIS2 look on top of the stock Bootstrap 5 CSS (no custom build): the brown
+   instead of Bootstrap's blue, and the sizes of the Bootstrap 3 version the
+   site was designed with. Loaded right after bootstrap.min.css. */
+
+:root,
+[data-bs-theme="light"] {
+  --cis2-brown: #935239;
+  --cis2-brown-dark: #61332a;
+  --cis2-brown-darker: #47251f;
+
+  --bs-primary: #935239;
+  --bs-primary-rgb: 147, 82, 57;
+  --bs-primary-text-emphasis: #61332a;
+  --bs-primary-bg-subtle: #f4ebe7;
+  --bs-primary-border-subtle: #d4b1a3;
+  --bs-link-color: #935239;
+  --bs-link-color-rgb: 147, 82, 57;
+  --bs-link-hover-color: #61332a;
+  --bs-link-hover-color-rgb: 97, 51, 42;
+  --bs-focus-ring-color: rgba(147, 82, 57, 0.25);
+
+  /* Bootstrap 3 text */
+  --bs-body-font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --bs-body-font-size: 0.875rem;
+  --bs-body-line-height: 1.42857143;
+  --bs-body-color: #333;
+}
+
+a {
+  text-decoration: none;
+}
+
+p,
+ul,
+ol,
+dl {
+  margin-bottom: 10px;
+}
+
+a:hover,
+a:focus {
+  text-decoration: underline;
+}
+
+h1, .h1 { font-size: 36px; }
+h2, .h2 { font-size: 30px; }
+h3, .h3 { font-size: 24px; }
+h4, .h4 { font-size: 18px; }
+h5, .h5 { font-size: 14px; }
+h6, .h6 { font-size: 12px; }
+
+/* Bootstrap 3: the subtitles of the headings are grey and smaller */
+h1 small, h2 small, h3 small,
+h4 small, h5 small, h6 small {
+  font-weight: 400;
+  line-height: 1;
+  color: #777;
+}
+
+h1 small, h2 small, h3 small { font-size: 65%; }
+h4 small, h5 small, h6 small { font-size: 75%; }
+
+h1, h2, h3 {
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+h4, h5, h6 {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+label {
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.btn-primary {
+  --bs-btn-bg: #935239;
+  --bs-btn-border-color: #47251f;
+  --bs-btn-hover-bg: #61332a;
+  --bs-btn-hover-border-color: #47251f;
+  --bs-btn-focus-shadow-rgb: 147, 82, 57;
+  --bs-btn-active-bg: #61332a;
+  --bs-btn-active-border-color: #47251f;
+  --bs-btn-disabled-bg: #935239;
+  --bs-btn-disabled-border-color: #47251f;
+}
+
+.btn {
+  --bs-btn-font-size: 0.875rem;
+  --bs-btn-padding-y: 6px;
+  --bs-btn-padding-x: 12px;
+}
+
+.btn-sm {
+  --bs-btn-font-size: 12px;
+  --bs-btn-padding-y: 5px;
+  --bs-btn-padding-x: 10px;
+}
+
+/* the white button of Bootstrap 3 ("btn-default") */
+.btn-outline-secondary {
+  --bs-btn-color: #333;
+  --bs-btn-border-color: #ccc;
+  --bs-btn-hover-color: #333;
+  --bs-btn-hover-bg: #e6e6e6;
+  --bs-btn-hover-border-color: #adadad;
+  --bs-btn-active-color: #333;
+  --bs-btn-active-bg: #e6e6e6;
+  --bs-btn-active-border-color: #adadad;
+  --bs-btn-focus-shadow-rgb: 204, 204, 204;
+  background-color: #fff;
+}
+
+.pagination {
+  --bs-pagination-font-size: 0.875rem;
+  --bs-pagination-color: #935239;
+  --bs-pagination-hover-color: #61332a;
+  --bs-pagination-focus-color: #61332a;
+  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(147, 82, 57, 0.25);
+  --bs-pagination-active-bg: #935239;
+  --bs-pagination-active-border-color: #935239;
+}
+
+.nav-pills,
+.nav-tabs {
+  --bs-nav-link-color: #935239;
+  --bs-nav-link-hover-color: #61332a;
+  --bs-nav-pills-link-active-bg: #935239;
+}
+
+.dropdown-menu {
+  --bs-dropdown-link-active-bg: #935239;
+}
+
+.form-control,
+.form-select {
+  font-size: 0.875rem;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: #c08a74;
+  box-shadow: 0 0 0 0.25rem rgba(147, 82, 57, 0.25);
+}
+
+.form-check-input:checked {
+  background-color: #935239;
+  border-color: #935239;
+}
+
+.progress {
+  --bs-progress-bar-bg: #935239;
+}
+
+.list-group {
+  --bs-list-group-active-bg: #935239;
+  --bs-list-group-active-border-color: #935239;
+}
+
+/* DataTables export buttons: the white buttons of Bootstrap 3, side by side */
+.dt-buttons.btn-group {
+  gap: 4px;
+}
+
+.dt-buttons .btn-secondary {
+  --bs-btn-color: #333;
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #ccc;
+  --bs-btn-hover-color: #333;
+  --bs-btn-hover-bg: #e6e6e6;
+  --bs-btn-hover-border-color: #adadad;
+  --bs-btn-active-color: #333;
+  --bs-btn-active-bg: #e6e6e6;
+  --bs-btn-active-border-color: #adadad;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: var(--bs-border-radius) !important;
+}
+
+/* Bootstrap 5 makes every child of a .row as wide as the row: the buttons and
+   links put directly in a row keep their own width, as with Bootstrap 3 */
+.row > :is(a, button, span, .btn):not([class*="col-"]) {
+  width: auto;
+}
+
+/* the DataTables tables without the margins of its Bootstrap 5 integration */
+.dataTables_wrapper table.dataTable {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* the popover titles are <h3>: not the margin of the page headings */
+.popover-header {
+  margin-top: 0;
+}
+
+/* the light blue buttons (class "alert-info", e.g. "Add EU 27 countries"):
+   in Bootstrap 5 the alert colours only apply to .alert */
+.btn.alert-info {
+  --bs-btn-color: var(--bs-info-text-emphasis);
+  --bs-btn-bg: var(--bs-info-bg-subtle);
+  --bs-btn-border-color: var(--bs-info-border-subtle);
+  --bs-btn-hover-color: var(--bs-info-text-emphasis);
+  --bs-btn-hover-bg: #b6effb;
+  --bs-btn-hover-border-color: #9eeaf9;
+  --bs-btn-active-color: var(--bs-info-text-emphasis);
+  --bs-btn-active-bg: #b6effb;
+  --bs-btn-active-border-color: #9eeaf9;
+}
+
+/* fields with a help link ("?"): the link and the field (select2 included)
+   have the height of the Bootstrap 3 fields, 34px ("body": select2.css is
+   loaded after this file) */
+.input-group-text {
+  font-size: 0.875rem;
+  line-height: 1.42857143;
+}
+
+body .select2-container .select2-selection--single {
+  height: 34px;
+}
+
+body .select2-container--default .select2-selection--single .select2-selection__rendered {
+  line-height: 32px;
+}
+
+body .select2-container--default .select2-selection--single .select2-selection__arrow {
+  height: 32px;
+}
+
+body .select2-container .select2-selection--multiple {
+  min-height: 34px;
+}
+
+/* the field and its help link look joined */
+.input-group > .select2-container {
+  flex: 1 1 auto;
+  width: 1% !important;
+}
+
+.input-group > .select2-container:not(:last-child) .select2-selection {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}

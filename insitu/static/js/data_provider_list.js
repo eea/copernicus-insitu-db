@@ -32,11 +32,11 @@ $(document).ready(function () {
       orientation: 'landscape',
       exportOptions: {
         format: {
-          body: function (data, row, column, node) {
+          body: function (data, _row, column, _node) {
             var table = $('#providers').DataTable();
-            var columnName = table.column(row).header().textContent.trim();
+            var columnName = table.column(column).header().textContent.trim();
             if (columnName === "Is network?") {
-              if (data.indexOf('glyphicon-ok-circle') != -1) {
+              if (data.indexOf('bi-check-circle') != -1) {
                 return 'Yes';
               }
               else {
@@ -65,11 +65,11 @@ $(document).ready(function () {
       text: 'Save as Excel',
       exportOptions: {
         format: {
-          body: function (data, row, column, node) {
+          body: function (data, _row, column, _node) {
             var table = $('#providers').DataTable();
-            var columnName = table.column(row).header().textContent.trim();
+            var columnName = table.column(column).header().textContent.trim();
             if (columnName === "Is network?") {
-              if (data.indexOf('glyphicon-ok-circle') != -1) {
+              if (data.indexOf('bi-check-circle') != -1) {
                 return 'Yes';
               }
               else {
@@ -110,11 +110,11 @@ $(document).ready(function () {
     {
       "render": function (data, _type, _row) {
         if (data) {
-          return "<span class='glyphicon glyphicon-ok-circle " +
+          return "<span class='bi bi-check-circle " +
             "text-success'></span>";
         }
         else {
-          return "<span class='glyphicon glyphicon-remove-circle " +
+          return "<span class='bi bi-x-circle " +
             "text-danger'></span>";
         }
       },

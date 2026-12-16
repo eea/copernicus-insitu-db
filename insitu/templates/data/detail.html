@@ -5,9 +5,9 @@
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/jquery.dataTables.min.css' %}"/>
+        href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/buttons.dataTables.min.css' %}"/>
+        href="{% static 'css/buttons.bootstrap5.min.css' %}"/>
 {% endblock %}
 
 {% block title %}
@@ -26,26 +26,26 @@
 
   <div class="row">
     <span class="margin-left-btn">
-      <a class="btn btn-default btn-sm" href="{% url 'data:list' %}">Back to data list</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'data:list' %}">Back to data list</a>
     </span>
     <h1 class="col-sm-12">
       <span>Data details</span>
       {% if not user_groups|check_group:READ_ONLY_GROUP %}
         {% if data.state == 'draft' %}
           {% if user == data.created_by or user.is_superuser or user in data.created_by.team.teammates.all or user_perm or user|has_group:DATA_DATA_PROVIDER_EDITOR_GROUP %}
-            <span class="pull-right margin-left-btn">
-              <a class="btn btn-primary pull-right" href="{% url 'data:delete' data.pk %}">Delete data</a>
+            <span class="float-end margin-left-btn">
+              <a class="btn btn-primary float-end" href="{% url 'data:delete' data.pk %}">Delete data</a>
             </span>
-            <span class="pull-right">
-              <a class="btn btn-primary pull-right" href="{% url 'data:edit' data.pk %}">Edit data</a>
+            <span class="float-end">
+              <a class="btn btn-primary float-end" href="{% url 'data:edit' data.pk %}">Edit data</a>
             </span>
           {% endif %}
         {% endif %}
       {% endif %}
       <br>
       {% if not user_groups|check_group:READ_ONLY_GROUP and user.is_authenticated %}
-        <span class="pull-right">
-          <a class="btn btn-primary pull-right"
+        <span class="float-end">
+          <a class="btn btn-primary float-end"
              href="{% url 'data:add' %}?pk={{ data.pk }}">
             Clone data
           </a>
@@ -74,7 +74,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Update Frequency
-          <a target="_blank" href="/help#updatefrequency"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#updatefrequency"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ data.update_frequency|default_if_none:"-" }}</td>
       </tr>
@@ -82,7 +82,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Area
-          <a target="_blank" href="/help#area"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#area"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">
           {{ data.area|default_if_none:"-" }}
@@ -100,7 +100,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Timeliness
-          <a target="_blank" href="/help#timeliness"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#timeliness"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ data.timeliness|default_if_none:"-" }}</td>
       </tr>
@@ -108,7 +108,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Data Policy
-          <a target="_blank" href="/help#datapolicy"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#datapolicy"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ data.data_policy|default_if_none:"-" }}</td>
       </tr>
@@ -116,7 +116,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Data type
-          <a target="_blank" href="/help#datatype"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#datatype"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ data.data_type|default_if_none:"-" }}</td>
       </tr>
@@ -127,9 +127,9 @@
         </th>
         <td class="col-md-8 col-sm-6">
           {% if data.copernicus_service_product %}
-            <span class='glyphicon glyphicon-ok-circle text-success'></span>
+            <span class='bi bi-check-circle text-success'></span>
           {% else %}
-            <span class='glyphicon glyphicon-remove-circle text-danger'></span>
+            <span class='bi bi-x-circle text-danger'></span>
           {% endif %}
         </td>
       </tr>
@@ -137,7 +137,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Data format
-          <a target="_blank" href="/help#dataformat"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#dataformat"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ data.data_format|default_if_none:"-" }}</td>
       </tr>
@@ -145,7 +145,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Quality Control Procedure
-          <a target="_blank" href="/help#qualitycontrolprocedure"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#qualitycontrolprocedure"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ data.quality_control_procedure|default_if_none:"-" }}</td>
       </tr>
@@ -153,7 +153,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Dissemination
-          <a target="_blank" href="/help#dissemination"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#dissemination"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ data.dissemination|default_if_none:"-" }}</td>
       </tr>
@@ -162,7 +162,7 @@
         <tr class="row">
           <th class="col-md-4 col-sm-6">
             Inspire themes
-            <a target="_blank" href="/help#inspiretheme"><span class="glyphicon glyphicon-question-sign"></span></a>
+            <a target="_blank" href="/help#inspiretheme"><span class="bi bi-question-circle-fill"></span></a>
           </th>
           <td class="col-md-8 col-sm-6">
             {% for inspire_theme in data.inspire_themes.all %}
@@ -175,7 +175,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Geographical Coverage
-          <a target="_blank" href="/help#country"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#country"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-4 col-sm-6">
           {% for coverage in data.geographical_coverage.all %}
@@ -187,7 +187,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Status
-          <a target="_blank" href="/help#status"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#status"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ data.status|default_if_none:"-" }}</td>
       </tr>
@@ -195,11 +195,11 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           State
-          <a target="_blank" href="/help#state"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#state"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ data.state.title }}
           {% if not user_groups|check_group:READ_ONLY_GROUP and user.is_authenticated %}
-            <div class="pull-right">
+            <div class="float-end">
               {% if data.state == 'draft' %}
                 {% if data.created_by == user or user in data.created_by.team.teammates.all or user_perm or user|has_group:DATA_DATA_PROVIDER_EDITOR_GROUP %}
                   <a class="btn btn-primary" href="{% url 'data:transition' pk=data.pk source='draft' target='ready' transition='mark_as_ready' %}">
@@ -289,8 +289,8 @@
       <span>Data Providers</span>
       {% if not user_groups|check_group:READ_ONLY_GROUP %}
           {% if user == data.created_by or user.is_superuser or user in data.created_by.team.teammates.all or user_perm or user|has_group:DATA_DATA_PROVIDER_EDITOR_GROUP %}
-            <span class="pull-right">
-              <a class="btn btn-primary pull-right"
+            <span class="float-end">
+              <a class="btn btn-primary float-end"
                  href="{% url 'data:provider:add' data.pk %}">Add data to data provider
               </a>
             </span>
@@ -299,14 +299,14 @@
     </h3>
     <div class="col-sm-12">
       <table id="providers"
-             class="table table-condensed table-bordered table-hover">
+             class="table table-sm table-bordered table-hover">
         <thead>
         <tr>
           <th>Data provider UID</th>
           <th>Data provider</th>
           <th>
             Role
-            <a target="_blank" href="/help#data_provider_roles"><span class="glyphicon glyphicon-question-sign"></span></a>
+            <a target="_blank" href="/help#data_provider_roles"><span class="bi bi-question-circle-fill"></span></a>
           </th>
           <th class="no-sort">Is network</th>
           <th>Created on</th>
@@ -325,9 +325,9 @@
             <td>{{ rel.get_role_display }}</td>
             <td>
               {% if rel.provider.is_network %}
-                <span class='glyphicon glyphicon-ok-circle text-success'></span>
+                <span class='bi bi-check-circle text-success'></span>
               {% else %}
-                <span class='glyphicon glyphicon-remove-circle text-danger'></span>
+                <span class='bi bi-x-circle text-danger'></span>
               {% endif %}
             </td>
             <td>{{ rel.created_at }}</td>
@@ -336,10 +336,10 @@
               {% if not user_groups|check_group:READ_ONLY_GROUP %}
                   {% if user == rel.created_by or user == data.created_by or user.is_superuser or user in rel.created_by.team.teammates.all or user_perm or user|has_group:DATA_DATA_PROVIDER_EDITOR_GROUP %}
                     <a href="{% url 'data:provider:edit' group_pk=data.pk pk=rel.pk %}" class="col-sm-6">
-                      <span class="glyphicon glyphicon-edit"></span>
+                      <span class="bi bi-pencil-square"></span>
                     </a>
                     <a href="{% url 'data:provider:delete' group_pk=data.pk pk=rel.pk %}" class="col-sm-6">
-                      <span class="glyphicon glyphicon-trash"></span>
+                      <span class="bi bi-trash"></span>
                     </a>
                   {% endif %}
               {% endif %}
@@ -356,7 +356,7 @@
     </h3>
     <div class="col-sm-12">
       <table id="requirements"
-             class="table table-condensed table-bordered table-hover">
+             class="table table-sm table-bordered table-hover">
         <thead>
         <tr>
           <th>Requirement UID</th>
@@ -381,16 +381,16 @@
             <td> {{ rel.note }} </td>
             <td>
               {% if rel.information_costs %}
-                <span class='glyphicon glyphicon-ok-circle text-success'></span>
+                <span class='bi bi-check-circle text-success'></span>
               {% else %}
-                <span class='glyphicon glyphicon-remove-circle text-danger'></span>
+                <span class='bi bi-x-circle text-danger'></span>
               {% endif %}
             </td>
             <td>
               {% if rel.handling_costs %}
-                <span class='glyphicon glyphicon-ok-circle text-success'></span>
+                <span class='bi bi-check-circle text-success'></span>
               {% else %}
-                <span class='glyphicon glyphicon-remove-circle text-danger'></span>
+                <span class='bi bi-x-circle text-danger'></span>
               {% endif %}
             </td>
             <td>{{ rel.created_at }}</td>
@@ -404,10 +404,10 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{% static 'js/bootstrap.min.js' %}"></script>
   <script src="{% static 'js/jquery.dataTables.min.js' %}"></script>
-  <script src="{% static 'js/jquery.dataTables.bootstrap.min.js' %}"></script>
+  <script src="{% static 'js/dataTables.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/dataTables.buttons.min.js' %}"></script>
+  <script src="{% static 'js/buttons.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/buttons.html5.min.js' %}"></script>
   <script src="{% static 'js/jszip.min.js' %}"></script>
   <script src="{% static 'js/pdfmake.min.js' %}"></script>
@@ -420,19 +420,19 @@
       var buttonCommon = {
         exportOptions: {
           format: {
-            body: function ( data, row, column, node ){
-              if (row === 3 ){
-                if(data.indexOf('glyphicon-ok-circle') != -1){
+            body: function (data, _row, column, _node){
+              if (column === 3 ){
+                if(data.indexOf('bi-check-circle') != -1){
                   return 'Yes'
                 }
                 else{
                   return 'No'
                 }
               }
-              if (row === 1){
+              if (column === 1){
                 return $.parseHTML(data)[0].innerHTML
               }
-              if (row == 6){
+              if (column == 6){
                 return ''
               }
               return data
@@ -498,16 +498,16 @@
       var buttonCommon = {
         exportOptions: {
           format: {
-            body: function ( data, row, column, node ){
-              if (row === 4 || row === 5 ){
-                if(data.indexOf('glyphicon-ok-circle') != -1){
+            body: function (data, _row, column, _node){
+              if (column === 4 || column === 5 ){
+                if(data.indexOf('bi-check-circle') != -1){
                   return 'Yes'
                 }
                 else{
                   return 'No'
                 }
               }
-              if (row === 1){
+              if (column === 1){
                 return $.parseHTML(data)[0].innerHTML
               }
               return data

@@ -1,12 +1,10 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% load static %}
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
         href="{% static 'css/select2.min.css' %}"/>
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/select2-bootstrap.min.css' %}"/>
 {% endblock %}
 
 {% block title %}
@@ -30,10 +28,10 @@
           <th>Your teammates:</th>
           <td>
             {% for user in user.team.teammates.all %}
-              <span class="col-sm-12 no-padding-left">{{ user.first_name }} {{ user.last_name }}, {{ user.email }}
+              <span class="d-block">{{ user.first_name }} {{ user.last_name }}, {{ user.email }}
                 <form class="display-inline">
                   <a href="{% url 'auth:delete_teammate' user.id %}">
-                    <span class="glyphicon glyphicon-remove"></span>
+                    <span class="bi bi-x-lg"></span>
                   </a>
                 </form>
               </span>
@@ -50,7 +48,7 @@
     {% bootstrap_form form %}
     <input class="btn btn-primary" type="submit" value="Save" />
     <a href="{% url 'about' %}"
-       class="btn btn-default">Cancel</a>
+       class="btn btn-outline-secondary">Cancel</a>
   </form>
 {% endblock %}
 

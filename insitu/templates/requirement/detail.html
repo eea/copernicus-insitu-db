@@ -5,9 +5,9 @@
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/jquery.dataTables.min.css' %}"/>
+        href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
   <link rel="stylesheet" type="text/css"
-        href="{% static 'css/buttons.dataTables.min.css' %}"/>
+        href="{% static 'css/buttons.bootstrap5.min.css' %}"/>
 {% endblock %}
 
 {% block title %}
@@ -18,7 +18,7 @@
   {% has_user_perm requirement user as user_perm %}
   <div class="row">
     <span class="margin-left-btn">
-      <a class="btn btn-default btn-sm" href="{% url 'requirement:list' %}">Back to requirement list</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'requirement:list' %}">Back to requirement list</a>
     </span>
     <h1 class="col-sm-12">
       <span>Requirement details</span>
@@ -26,18 +26,18 @@
       {% if not user_groups|check_group:READ_ONLY_GROUP %}
         {% if requirement.state == 'draft' %}
           {% if user == requirement.created_by or user.is_superuser or user in requirement.created_by.team.teammates.all or user_perm %}
-            <span class="pull-right">
-              <a class="btn btn-primary pull-right"
+            <span class="float-end">
+              <a class="btn btn-primary float-end"
                  href="{% url 'requirement:delete' requirement.pk %}">Delete requirement</a>
-              <a class="btn btn-primary pull-right margin-right-5"
+              <a class="btn btn-primary float-end margin-right-5"
                  href="{% url 'requirement:edit' requirement.pk %}">Edit requirement</a>
             </span>
           {% endif %}
         {% endif %}
         <br>
         {% if user.is_authenticated %}
-          <span class="pull-right">
-            <a class="btn btn-primary pull-right"
+          <span class="float-end">
+            <a class="btn btn-primary float-end"
               href="{% url 'requirement:add' %}?pk={{ requirement.pk }}">
               Clone requirement
             </a>
@@ -69,7 +69,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Dissemination
-          <a target="_blank" href="/help#dissemination"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#dissemination"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ requirement.dissemination }}</td>
       </tr>
@@ -77,7 +77,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Quality Control Procedure
-          <a target="_blank" href="/help#qualitycontrolprocedure"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#qualitycontrolprocedure"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ requirement.quality_control_procedure }}</td>
       </tr>
@@ -85,7 +85,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Group
-          <a target="_blank" href="/help#requirementgroup"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#requirementgroup"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ requirement.group }}</td>
       </tr>
@@ -93,7 +93,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Status
-          <a target="_blank" href="/help#status"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#status"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">{{ requirement.status|default_if_none:"-" }}</td>
       </tr>
@@ -101,7 +101,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Uncertainty
-          <a target="_blank" href="/help#metrics"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#metrics"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         {% include 'bits/metric.html' with metric=requirement.uncertainty %}
       </tr>
@@ -109,7 +109,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Update Frequency
-          <a target="_blank" href="/help#metrics"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#metrics"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         {% include 'bits/metric.html' with metric=requirement.update_frequency %}
       </tr>
@@ -117,7 +117,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Timeliness
-          <a target="_blank" href="/help#metrics"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#metrics"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         {% include 'bits/metric.html' with metric=requirement.timeliness %}
       </tr>
@@ -125,7 +125,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Scale
-          <a target="_blank" href="/help#metrics"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#metrics"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         {% include 'bits/metric.html' with metric=requirement.scale %}
       </tr>
@@ -133,7 +133,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Horizontal resolution
-          <a target="_blank" href="/help#metrics"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#metrics"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         {% include 'bits/metric.html' with metric=requirement.horizontal_resolution %}
       </tr>
@@ -141,7 +141,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Vertical resolution
-          <a target="_blank" href="/help#metrics"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#metrics"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         {% include 'bits/metric.html' with metric=requirement.vertical_resolution %}
       </tr>
@@ -149,7 +149,7 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           Essential variables
-          <a target="_blank" href="/help#essentialvariable"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#essentialvariable"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">
           {% for essential_variable in requirement.essential_variables.all %}
@@ -170,12 +170,12 @@
       <tr class="row">
         <th class="col-md-4 col-sm-6">
           State
-          <a target="_blank" href="/help#state"><span class="glyphicon glyphicon-question-sign"></span></a>
+          <a target="_blank" href="/help#state"><span class="bi bi-question-circle-fill"></span></a>
         </th>
         <td class="col-md-8 col-sm-6">
           {{ requirement.state.title }}
           {% if not user_groups|check_group:READ_ONLY_GROUP and user.is_authenticated %}
-            <div class="pull-right">
+            <div class="float-end">
               {% if requirement.state == 'draft' %}
                 {% if requirement.created_by == user or user in requirement.created_by.team.teammates.all or user_perm %}
                   <a class="btn btn-primary"
@@ -274,12 +274,12 @@
       <span>Products</span>
       {% if not user_groups|check_group:READ_ONLY_GROUP and user.is_authenticated %}
           {% if requirement.created_by == user or user in requirement.created_by.team.teammates.all or user.is_superuser or user_perm %}
-          <span class="pull-right">
-          <a class="btn btn-primary pull-right"
+          <span class="float-end">
+          <a class="btn btn-primary float-end"
              href="{% url 'requirement:product:add' requirement.pk %}">Add requirement to product</a>
         </span>
-          <span class="pull-right">
-          <a class="btn btn-primary pull-right margin-right-5" data-toggle="tooltip" title="Associates requirement to a product group, creating links between the requirement and all the products from that group." data-placement="left"
+          <span class="float-end">
+          <a class="btn btn-primary float-end margin-right-5" data-bs-toggle="tooltip" title="Associates requirement to a product group, creating links between the requirement and all the products from that group." data-bs-placement="left"
              href="{% url 'requirement:product:add_group' requirement.pk %}">
              Add requirement to product group</a>
         </span>
@@ -288,7 +288,7 @@
     </h3>
     <div class="col-sm-12">
       <table id="products"
-             class="table table-condensed table-bordered table-hover">
+             class="table table-sm table-bordered table-hover">
         <thead>
         <tr>
           <th>Product UID</th>
@@ -331,11 +331,11 @@
                   {% if rel.created_by == user  or user == requirement.created_by or user in rel.created_by.team.teammates.all or user.is_superuser or user_perm %}
                     <a href="{% url 'requirement:product:edit' requirement_pk=requirement.pk pk=rel.pk %}"
                        class="col-sm-6">
-                      <span class="glyphicon glyphicon-edit"></span>
+                      <span class="bi bi-pencil-square"></span>
                     </a>
                     <a href="{% url 'requirement:product:delete' requirement_pk=requirement.pk pk=rel.pk %}"
                        class="col-sm-6">
-                      <span class="glyphicon glyphicon-trash"></span>
+                      <span class="bi bi-trash"></span>
                     </a>
                   {% endif %}
               {% endif %}
@@ -352,8 +352,8 @@
       <span>Data</span>
       {% if not user_groups|check_group:READ_ONLY_GROUP %}
           {% if requirement.created_by == user or user in requirement.created_by.team.teammates.all or user.is_superuser or user_perm %}
-            <span class="pull-right">
-              <a class="btn btn-primary pull-right"
+            <span class="float-end">
+              <a class="btn btn-primary float-end"
                  href="{% url 'requirement:data:add' requirement.pk %}">Add requirement to data</a>
             </span>
           {% endif %}
@@ -361,7 +361,7 @@
     </h3>
     <div class="col-sm-12">
       <table id="data"
-             class="table table-condensed table-bordered table-hover">
+             class="table table-sm table-bordered table-hover">
         <thead>
         <tr>
           <th>Data UID</th>
@@ -386,16 +386,16 @@
             <td> {{ rel.note }} </td>
             <td>
               {% if rel.information_costs %}
-                <span class='glyphicon glyphicon-ok-circle text-success'></span>
+                <span class='bi bi-check-circle text-success'></span>
               {% else %}
-                <span class='glyphicon glyphicon-remove-circle text-danger'></span>
+                <span class='bi bi-x-circle text-danger'></span>
               {% endif %}
             </td>
             <td>
               {% if rel.handling_costs %}
-                <span class='glyphicon glyphicon-ok-circle text-success'></span>
+                <span class='bi bi-check-circle text-success'></span>
               {% else %}
-                <span class='glyphicon glyphicon-remove-circle text-danger'></span>
+                <span class='bi bi-x-circle text-danger'></span>
               {% endif %}
             </td>
             <td> {{ rel.created_at }}</td>
@@ -404,10 +404,10 @@
               {% if not user_groups|check_group:READ_ONLY_GROUP and user.is_authenticated %}
                   {% if user == rel.created_by or user == requirement.created_by or user in rel.created_by.team.teammates.all or user.is_superuser or user_perm %}
                     <a href="{% url 'requirement:data:edit' requirement_pk=requirement.pk pk=rel.pk %}" class="col-sm-6">
-                      <span class="glyphicon glyphicon-edit"></span>
+                      <span class="bi bi-pencil-square"></span>
                     </a>
                     <a href="{% url 'requirement:data:delete' requirement_pk=requirement.pk pk=rel.pk %}" class="col-sm-6">
-                      <span class="glyphicon glyphicon-trash"></span>
+                      <span class="bi bi-trash"></span>
                     </a>
                   {% endif %}
               {% endif %}
@@ -421,17 +421,17 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{% static 'js/bootstrap.min.js' %}"></script>
   <script src="{% static 'js/jquery.dataTables.min.js' %}"></script>
-  <script src="{% static 'js/jquery.dataTables.bootstrap.min.js' %}"></script>
+  <script src="{% static 'js/dataTables.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/dataTables.buttons.min.js' %}"></script>
+  <script src="{% static 'js/buttons.bootstrap5.min.js' %}"></script>
   <script src="{% static 'js/buttons.html5.min.js' %}"></script>
   <script src="{% static 'js/jszip.min.js' %}"></script>
   <script src="{% static 'js/pdfmake.min.js' %}"></script>
   <script src="{% static 'js/vfs_fonts.js' %}"></script>
   <script nonce="{{request.csp_nonce}}">
     $(function () {
-      $('[data-toggle="popover"]').popover({
+      $('[data-bs-toggle="popover"]').popover({
         trigger: 'hover',
       });
 
@@ -484,19 +484,19 @@
           }
         ]
       });
-      var bodyFunction = function ( data, row, column, node ){
-        if (row === 4 || row == 5 ){
-          if(data.indexOf('glyphicon-ok-circle') != -1){
+      var bodyFunction = function (data, _row, column, _node){
+        if (column === 4 || column == 5 ){
+          if(data.indexOf('bi-check-circle') != -1){
             return 'Yes'
           }
           else{
             return 'No'
           }
         }
-        if (row === 1){
+        if (column === 1){
           return $.parseHTML(data)[0].innerHTML
         }
-        if (row == 8){
+        if (column == 8){
           return ''
         }
         return data
@@ -533,8 +533,8 @@
         },
         {
           extend: 'excel',
-          filename: 'CIS2_Requirement_' +  requirement_name + '_relation_with_products',
-          title: 'CIS2 Requirement "' + requirement_title + '" relation with products',
+          filename: 'CIS2_Requirement_' +  requirement_name + '_relation_with_data',
+          title: 'CIS2 Requirement "' + requirement_title + '" relation with data',
           text: 'Save as Excel',
           exportOptions: {
             orthogonal: 'export' ,

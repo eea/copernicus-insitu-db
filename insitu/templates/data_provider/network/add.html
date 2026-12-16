@@ -1,12 +1,10 @@
 {% extends '_layout.html' %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% load static %}
 
 {% block style %}
   <link rel="stylesheet" type="text/css"
         href="{% static 'css/select2.min.css' %}"/>
-  <link rel="stylesheet" type="text/css"
-        href="{% static 'css/select2-bootstrap.min.css' %}"/>
 {% endblock %}
 
 {% block title %}
@@ -29,15 +27,15 @@
     {% bootstrap_field form.name required_css_class='required' show_help=True placeholder="English name. No acronym in the title (acronym should be in separate field only)." %}
     {% bootstrap_field form.native_name show_help=True placeholder="Use the original spelling. If native name is the (English) name, add it again. No acronym in native name." %}
 
-    {% bootstrap_field form.edmo addon_after='<a target="_blank" href="/help#edmo"><span class="glyphicon glyphicon-question-sign"></span></a>' placeholder="Retrieve Edmo ID from https://edmo.seadatanet.org/search. If DP is not in the directory, leave field blank." %}
+    {% bootstrap_field form.edmo addon_after='<a target="_blank" href="/help#edmo"><span class="bi bi-question-circle-fill"></span></a>' placeholder="Retrieve Edmo ID from https://edmo.seadatanet.org/search. If DP is not in the directory, leave field blank." %}
 
-    {% bootstrap_field details.provider_type required_css_class='required' addon_after='<a target="_blank" href="/help#providertype"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
+    {% bootstrap_field details.provider_type required_css_class='required' addon_after='<a target="_blank" href="/help#providertype"><span class="bi bi-question-circle-fill"></span></a>' %}
 
     {% bootstrap_field form.description placeholder="General info from data provider network's homepage. Any reference to the linked data itself." %}
 
-    {% bootstrap_field form.countries required_css_class='required' addon_after='<a target="_blank" href="/help#country"><span class="glyphicon glyphicon-question-sign"></span></a>' %}
+    {% bootstrap_field form.countries required_css_class='required' addon_after='<a target="_blank" href="/help#country"><span class="bi bi-question-circle-fill"></span></a>' %}
 
-    <input type="button" id="add_eu_27" class="btn btn-xs alert-info margin-bottom-20 display-block" value="Add EU 27 countries"/>
+    <input type="button" id="add_eu_27" class="btn btn-sm alert-info margin-bottom-20 display-block" value="Add EU 27 countries"/>
 
     {% bootstrap_field form.is_network %}
 
@@ -53,7 +51,7 @@
 
 
     <input class="btn btn-primary" type="submit" value="Save" />
-    <a href="{% url 'provider:list' %}" class="btn btn-default">Cancel</a>
+    <a href="{% url 'provider:list' %}" class="btn btn-outline-secondary">Cancel</a>
   </form>
 {% endblock %}
 

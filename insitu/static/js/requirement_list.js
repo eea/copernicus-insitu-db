@@ -4,11 +4,11 @@ $(document).ready(function () {
     'state', 'component'
   ]);
 
-  var bodyProcessing = function (data, row, _column, _node) {
-    if (row === 1){
+  var bodyProcessing = function (data, _row, column, _node) {
+    if (column === 1){
       return $.parseHTML(data)[0].textContent.replace(/^\s+|\s+$/g, '');
     }
-    if (row <= 10 && row >= 5) {
+    if (column <= 10 && column >= 5) {
       let goal = $.parseHTML(data)[0].textContent;
       let breakthrough = $.parseHTML(data)[1].textContent;
       let threshold = $.parseHTML(data)[2].textContent;
@@ -140,10 +140,10 @@ $(document).ready(function () {
     table.search('').draw();
   });
 
-  $('[data-toggle="popover"]').popover({
+  $('[data-bs-toggle="popover"]').popover({
     trigger: 'hover',
     placement: 'top',
     html: true,
-    template: '<div class="popover popover-width-limit" role="tooltip"><div class="popover-arrow"></div><h3 class="popover-title"></h3><div class="popover-content"></div></div>'
+    template: '<div class="popover popover-width-limit" role="tooltip"><div class="popover-arrow"></div><h3 class="popover-header"></h3><div class="popover-body"></div></div>'
   });
 });
