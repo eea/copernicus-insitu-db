@@ -3,6 +3,11 @@ Changelog
 
 * In case of major changes, an email should be sent to all users with the modifications.
 
+4.3.2 (2026-12-16)
+------------------
+* Remove comment from list_style.html
+  [dianaboiangiu]
+
 4.3.1 (2026-12-16)
 ------------------
 * SonarQube: the DataTables files, the list page style and the requirement
