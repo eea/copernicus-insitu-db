@@ -37,7 +37,6 @@
     {% bootstrap_field form.note %}
 
     {% bootstrap_field form.level_of_compliance required_css_class='required' addon_after='<a target="_blank" href="/help#compliancelevel"><span class="bi bi-question-circle-fill"></span></a>' %}
-    <input type="hidden" name="data" value="{{ rel.data.pk }}"/>
     <input class="btn btn-primary" type="submit" value="Save"/>
     <a href="{{ url }}"
        class="btn btn-outline-secondary">Cancel</a>

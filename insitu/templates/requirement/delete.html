@@ -24,8 +24,7 @@
     <div class="col-sm-12">
       <form method="POST">
         {% csrf_token %}
-        <input type="hidden" name="confirm" value="1"/>
-        <input class="btn btn-danger" type="submit" value="Delete"/>
+        <button class="btn btn-danger" type="submit" name="confirm" value="1">Delete</button>
         <a href="{% url 'requirement:detail' requirement.pk %}"
            class="btn btn-outline-secondary">Cancel</a>
       </form>

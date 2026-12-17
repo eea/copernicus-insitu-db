@@ -16,8 +16,8 @@ from django.core.exceptions import ValidationError
 
 logger = logging.getLogger(__name__)
 
-LOGIN = "login"
-PASSWORD_RESET = "password-reset"
+LOGIN_SCOPE = "login"
+RESET_SCOPE = "reset"
 
 
 def _key(scope, value):
@@ -60,7 +60,7 @@ class RateLimitedAuthenticationForm(AuthenticationForm):
 
     def clean(self):
         username = self.cleaned_data.get("username") or ""
-        if is_limited(LOGIN, username, settings.LOGIN_FAILURES_LIMIT):
+        if is_limited(LOGIN_SCOPE, username, settings.LOGIN_FAILURES_LIMIT):
             logger.warning("Login refused, too many failed attempts: %s", username)
             raise ValidationError(
                 self.error_messages["rate_limited"], code="rate_limited"
@@ -69,9 +69,9 @@ class RateLimitedAuthenticationForm(AuthenticationForm):
             cleaned_data = super().clean()
         except ValidationError:
             if username:
-                hit(LOGIN, username)
+                hit(LOGIN_SCOPE, username)
             raise
-        reset(LOGIN, username)
+        reset(LOGIN_SCOPE, username)
         return cleaned_data
 
 
@@ -82,7 +82,7 @@ class RateLimitedPasswordResetForm(PasswordResetForm):
 
     def save(self, *args, **kwargs):
         email = self.cleaned_data["email"]
-        if hit(PASSWORD_RESET, email) > settings.PASSWORD_RESET_REQUESTS_LIMIT:
+        if hit(RESET_SCOPE, email) > settings.PASSWORD_RESET_REQUESTS_LIMIT:
             logger.warning("Password reset email not sent, too many requests")
             return
         return super().save(*args, **kwargs)

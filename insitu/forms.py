@@ -4,14 +4,14 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.utils.translation import gettext_lazy as _
 from django.urls import reverse
 
-from copernicus.settings import COUNTRY_MEMBERSHIPS, DEFAULT_FROM_EMAIL, SITE_URL
+from copernicus.settings import COUNTRY_MEMBERSHIPS, SITE_URL
 from insitu import models
+from insitu.mail import send_notification
 from picklists import models as picklist_models
 
 
@@ -145,15 +145,17 @@ class ProductRequirementEditForm(ProductRequirementBaseForm):
 
     def clean(self):
         cleaned_data = super(ProductRequirementEditForm, self).clean()
-        requirement = self.data["requirement"]
-        product = self.data["product"]
-        relevance = cleaned_data["relevance"]
+        # product and requirement are disabled: they always come from the
+        # instance, never from the POST
+        relevance = cleaned_data.get("relevance")
 
         exists_relation = (
             models.ProductRequirement.objects.filter(
-                product=product, requirement=requirement, relevance=relevance
+                product_id=self.instance.product_id,
+                requirement_id=self.instance.requirement_id,
+                relevance=relevance,
             )
-            .exclude(id=self.url)
+            .exclude(pk=self.instance.pk)
             .exists()
         )
         if exists_relation:
@@ -883,12 +885,8 @@ class TeamForm(forms.ModelForm):
         }
         html_message = render_to_string("mails/teammate_request.html", context=context)
         message = render_to_string("mails/teammate_request.txt", context=context)
-        send_mail(
-            subject="CIS2 Teammate request",
-            message=message,
-            from_email=DEFAULT_FROM_EMAIL,
-            recipient_list=[receiver.email],
-            html_message=html_message,
+        send_notification(
+            "CIS2 Teammate request", [receiver.email], message, html_message
         )
 
     def save(self, commit=True):

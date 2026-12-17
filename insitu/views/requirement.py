@@ -12,6 +12,7 @@ from django_fsm import has_transition_perm
 
 from insitu import forms
 from insitu import models
+from insitu.mail import clean_feedback
 from insitu.utils import get_choices, WORKFLOW_STATES
 from insitu.views.listing import ListJsonView, MultiValueSort
 from insitu.views.base import (
@@ -405,13 +406,11 @@ class RequirementTransition(
         requirement.requesting_user = self.request.user
         transition()
         requirement.save()
-        feedback = ""
         if transition_name == "request_changes":
-            requirement.feedback = ""
-            requirement.feedback = request.POST.get("feedback", "")
+            feedback = clean_feedback(request.POST.get("feedback", ""))
+            requirement.feedback = feedback
             requirement.save()
-            feedback = request.POST.get("feedback", "")
-            self.send_mail(requirement, requirement.name, feedback)
+            self.send_changes_requested_mail(requirement, requirement.name, feedback)
         return HttpResponseRedirect(
             reverse(REQUIREMENT_DETAIL, kwargs={"pk": requirement.pk})
         )

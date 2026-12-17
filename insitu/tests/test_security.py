@@ -475,3 +475,123 @@ class NoShellAtImportTest(SimpleTestCase):
             "subprocess.Popen", side_effect=PermissionError("no shell")
         ):
             self.assertEqual(version.get_version((2, 2, 0, "alpha", 0)), "2.2")
+
+
+class MailHelpersTest(SimpleTestCase):
+    def test_header_value_is_single_line(self):
+        from insitu.mail import header_value
+
+        value = header_value("name\r\nBcc: evil@example.com\x00")
+        self.assertNotIn("\n", value)
+        self.assertNotIn("\r", value)
+        self.assertEqual(value, "name Bcc: evil@example.com")
+
+    def test_recipients(self):
+        from insitu.mail import clean_recipients
+
+        with self.assertLogs("insitu.mail", "WARNING"):
+            recipients = clean_recipients(
+                [
+                    "a@example.com",
+                    "a@example.com",
+                    "",
+                    None,
+                    "b@example.com\r\nBcc: evil@example.com",
+                    "not-an-email",
+                ]
+            )
+        self.assertEqual(recipients, ["a@example.com"])
+
+    def test_feedback(self):
+        from insitu.mail import FEEDBACK_MAX_LENGTH, clean_feedback
+
+        self.assertEqual(clean_feedback(" line 1\r\nline 2\x07 "), "line 1\nline 2")
+        self.assertEqual(len(clean_feedback("x" * 20000)), FEEDBACK_MAX_LENGTH)
+
+
+class RequestChangesMailTest(base.FormCheckTestCase):
+    def test_object_name_cannot_inject_headers(self):
+        from django.core import mail
+
+        self.creator.email = "creator@example.com"
+        self.creator.save()
+        data = base.DataFactory(
+            name="Data\r\nBcc: evil@example.com", created_by=self.creator
+        )
+        data.state = "ready"
+        data.save()
+        self.client.force_login(self.other_user)
+        resp = self.client.post(
+            reverse(
+                "data:transition",
+                kwargs={
+                    "source": "ready",
+                    "target": "changes",
+                    "transition": "request_changes",
+                    "pk": data.pk,
+                },
+            ),
+            {"feedback": "please fix\x07 this\r\n"},
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertNotIn("\n", message.subject)
+        self.assertEqual(message.bcc, [])
+        self.assertEqual(message.to, [self.creator.email])
+        data.refresh_from_db()
+        self.assertEqual(data.feedback, "please fix this")
+
+
+class NoHiddenInputsTest(base.FormCheckTestCase):
+    def test_delete_confirmation_is_the_submit_button(self):
+        data = base.DataFactory(created_by=self.creator)
+        self.login_creator()
+        page = self.client.get(reverse("data:delete", kwargs={"pk": data.pk}))
+        html = page.content.decode()
+        self.assertNotIn('name="confirm" value="1"/>', html)
+        self.assertIn(
+            '<button class="btn btn-danger" type="submit" name="confirm" value="1">',
+            html,
+        )
+        self.client.post(
+            reverse("data:delete", kwargs={"pk": data.pk}), {"confirm": "1"}
+        )
+        data.refresh_from_db()
+        self.assertTrue(data._deleted)
+
+    def test_product_requirement_edit_ignores_posted_keys(self):
+        metrics = base.RequirementFactory.create_metrics(self.creator)
+        requirement = base.RequirementFactory(created_by=self.creator, **metrics)
+        rel = base.ProductRequirementFactory(
+            requirement=requirement, created_by=self.creator
+        )
+        other_product = base.ProductFactory()
+        other_requirement = base.RequirementFactory(created_by=self.creator, **metrics)
+        url = reverse(
+            "requirement:product:edit",
+            kwargs={"requirement_pk": requirement.pk, "pk": rel.pk},
+        )
+        self.login_creator()
+        page = self.client.get(url).content.decode()
+        self.assertNotIn('type="hidden" name="product"', page)
+        self.assertNotIn('type="hidden" name="requirement"', page)
+        resp = self.client.post(
+            url,
+            {
+                "product": other_product.pk,
+                "requirement": other_requirement.pk,
+                "note": "changed",
+                "level_of_definition": rel.level_of_definition.pk,
+                "relevance": rel.relevance.pk,
+                "criticality": rel.criticality.pk,
+                "barriers": [b.pk for b in rel.barriers.all()]
+                or [base.BarrierFactory().pk],
+            },
+        )
+        self.assertEqual(resp.status_code, 302)
+        rel.refresh_from_db()
+        self.assertEqual(rel.note, "changed")
+        self.assertEqual(rel.product_id, rel.product.pk)
+        self.assertNotEqual(rel.product_id, other_product.pk)
+        self.assertEqual(rel.requirement_id, requirement.pk)

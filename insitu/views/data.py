@@ -7,6 +7,7 @@ from django.utils.html import format_html
 from django_fsm import has_transition_perm
 from insitu import forms
 from insitu import models
+from insitu.mail import clean_feedback
 from insitu.utils import get_choices, WORKFLOW_STATES
 from insitu.views.listing import ListJsonView
 from insitu.views.base import (
@@ -406,13 +407,11 @@ class DataTransition(ChangesRequestedMailMixin, LoggingTransitionProtectedDetail
         data.requesting_user = self.request.user
         transition()
         data.save()
-        feedback = ""
         if transition_name == "request_changes":
-            data.feedback = ""
-            data.feedback = request.POST.get("feedback", "")
+            feedback = clean_feedback(request.POST.get("feedback", ""))
+            data.feedback = feedback
             data.save()
-            feedback = request.POST.get("feedback", "")
-            self.send_mail(data, data.name, feedback)
+            self.send_changes_requested_mail(data, data.name, feedback)
         return HttpResponseRedirect(reverse(DATA_DETAIL, kwargs={"pk": data.pk}))
 
 

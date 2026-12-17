@@ -152,25 +152,25 @@ class ProductRequirementTests(base.FormCheckTestCase):
 
     def test_product_requirement_edit_unique(self):
         self.login_creator()
-        self.product_two = base.ProductFactory()
         metrics = base.RequirementFactory.create_metrics(self.creator)
         requirement = base.RequirementFactory(created_by=self.creator, **metrics)
         product_requirement = base.ProductRequirementFactory(
             product=self.product,
             requirement=requirement,
             created_by=self.creator,
-            relevance=self.relevance,
+            relevance=base.RelevanceFactory(),
         )
+        # the same product and requirement, with the relevance the edit sets
         base.ProductRequirementFactory(
             requirement=requirement,
-            product=self.product_two,
+            product=self.product,
             created_by=self.creator,
             relevance=self.relevance,
         )
         data = self._DATA
-        data["product"] = self.product_two.id
+        data["product"] = self.product.id
         data["requirement"] = product_requirement.requirement.id
-        data["relevance"] = product_requirement.relevance.id
+        data["relevance"] = self.relevance.id
 
         resp = self.client.post(
             reverse(

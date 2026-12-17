@@ -33,6 +33,7 @@ from insitu.views.protected.permissions import (
     IsPublicUser,
     IsDraftObject,
 )
+from insitu.mail import clean_feedback
 from insitu.utils import get_choices, WORKFLOW_STATES
 from insitu.views.listing import ListJsonView
 
@@ -535,9 +536,11 @@ class DataProviderTransition(
         transition()
         data_provider.save()
         if transition_name == "request_changes":
-            data_provider.feedback = request.POST.get("feedback", "")
+            data_provider.feedback = clean_feedback(request.POST.get("feedback", ""))
             data_provider.save()
-            self.send_mail(data_provider, data_provider.name, data_provider.feedback)
+            self.send_changes_requested_mail(
+                data_provider, data_provider.name, data_provider.feedback
+            )
         return HttpResponseRedirect(
             reverse(PROVIDER_DETAIL, kwargs={"pk": data_provider.pk})
         )
