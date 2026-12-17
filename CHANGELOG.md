@@ -3,6 +3,15 @@ Changelog
 
 * In case of major changes, an email should be sent to all users with the modifications.
 
+4.3.3 (2026-12-17)
+------------------
+* SAST (Mend) rescan fixes: no hidden inputs (the delete confirmation is the
+  submit button; the relation edit forms take the product / requirement /
+  data from the edited relation, never from the POST); every notification
+  email goes through insitu/mail.py (single-line subject, valid recipients
+  only, feedback without control characters); rate limit scope names
+  [dianaboiangiu]
+
 4.3.2 (2026-12-16)
 ------------------
 * Remove comment from list_style.html
