@@ -62,7 +62,7 @@ ENV="$ENV -e SECRET_KEY=smoke-test-$$ -e ALLOWED_HOSTS=127.0.0.1,localhost"
 # shellcheck disable=SC2086
 docker run -d --name "$APP" --network "$NET" \
   --read-only --tmpfs /tmp \
-  --tmpfs /var/local/copernicus/logging:uid=1000,gid=1000 \
+  --tmpfs /var/local/copernicus/logging:uid=10001,gid=10001 \
   -v "$STATIC:/var/local/static" \
   $ENV -e DJANGO_MIGRATE=yes -e DJANGO_COLLECT_STATIC=yes \
   "$IMAGE" > /dev/null
@@ -71,7 +71,7 @@ wait_healthy "$APP"
 # shellcheck disable=SC2086
 docker run -d --name "$CRON" --network "$NET" \
   --read-only --tmpfs /tmp \
-  --tmpfs /var/local/copernicus/logging:uid=1000,gid=1000 \
+  --tmpfs /var/local/copernicus/logging:uid=10001,gid=10001 \
   -v "$STATIC:/var/local/static" \
   $ENV --entrypoint ./docker-entrypoint.cron.sh \
   "$IMAGE" > /dev/null

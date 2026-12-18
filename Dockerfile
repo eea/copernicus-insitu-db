@@ -10,8 +10,8 @@ ARG PYTHON_IMAGE=dhi.io/python:3.15-debian13-dev
 FROM ${PYTHON_IMAGE} AS builder
 
 ARG REQFILE
-ARG APP_UID=1000
-ARG APP_GID=1000
+ARG APP_UID=10001
+ARG APP_GID=10001
 ENV APP_HOME=/var/local/copernicus \
     STATIC_DIR=/var/local/static
 
@@ -46,8 +46,8 @@ RUN rm -rf docs/_build && cp -r /tmp/docs/_build docs/_build \
 FROM ${PYTHON_IMAGE}
 LABEL maintainer="EEA: IDM2 C-TEAM <eea-edw-c-team-alerts@googlegroups.com>"
 
-ARG APP_UID=1000
-ARG APP_GID=1000
+ARG APP_UID=10001
+ARG APP_GID=10001
 
 ENV APP_HOME=/var/local/copernicus \
     STATIC_DIR=/var/local/static \

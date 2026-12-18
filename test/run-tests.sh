@@ -27,11 +27,11 @@ trap cleanup EXIT
 # volume, writable by the app user, and are copied out at the end.
 docker volume create "$REPORTS" > /dev/null
 docker run --rm -v "$REPORTS:/reports" --user 0 --entrypoint python "$IMAGE" \
-  -c "import os; os.chown('/reports', 1000, 1000)"
+  -c "import os; os.chown('/reports', 10001, 10001)"
 
 run() {
   docker run --rm --network none --read-only --tmpfs /tmp \
-    --tmpfs /var/local/copernicus/logging:uid=1000,gid=1000 \
+    --tmpfs /var/local/copernicus/logging:uid=10001,gid=10001 \
     -v "$REPORTS:/reports" \
     -e ALLOWED_HOSTS=localhost \
     -e COVERAGE_FILE=/reports/.coverage \

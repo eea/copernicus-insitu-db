@@ -3,6 +3,11 @@ Changelog
 
 * In case of major changes, an email should be sent to all users with the modifications.
 
+4.3.4 (2026-12-18)
+------------------
+* The image runs as uid/gid 10001.
+  [dianaboiangiu]
+
 4.3.3 (2026-12-17)
 ------------------
 * SAST (Mend) rescan fixes: no hidden inputs (the delete confirmation is the
